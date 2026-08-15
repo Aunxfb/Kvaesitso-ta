@@ -3,7 +3,8 @@ package de.mm20.launcher2.data.customattrs
 enum class CustomAttributeType(val value: String) {
     Icon("icon"),
     Label("label"),
-    Tag("tag");
+    Tag("tag"),
+    Auth("auth");
 
     companion object {
         internal fun fromValue(value: String): CustomAttributeType {

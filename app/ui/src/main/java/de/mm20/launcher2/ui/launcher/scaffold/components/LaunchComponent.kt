@@ -12,17 +12,23 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityOptionsCompat
 import de.mm20.launcher2.search.SavableSearchable
+import de.mm20.launcher2.services.authgate.AuthGateService
+import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.FakeSplashScreen
 import de.mm20.launcher2.ui.ktx.toIntOffset
 import de.mm20.launcher2.ui.launcher.scaffold.LauncherScaffoldState
 import kotlinx.coroutines.delay
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import kotlin.time.Duration.Companion.milliseconds
 
 internal class LaunchComponent(
     private val activity: Activity,
     private val searchable: SavableSearchable,
-): ScaffoldComponent() {
+): ScaffoldComponent(), KoinComponent {
     override val showSearchBar = false
+
+    private val authGateService: AuthGateService by inject()
 
     override val isAtTop: State<Boolean?> = mutableStateOf(true)
     override val isAtBottom: State<Boolean?> = mutableStateOf(true)
@@ -41,6 +47,17 @@ internal class LaunchComponent(
 
     override suspend fun onActivate(state: LauncherScaffoldState) {
         super.onActivate(state)
+        if (authGateService.isLaunchGated(searchable)) {
+            if (!authGateService.requireAuth(
+                    activity,
+                    activity.getString(R.string.auth_required_title),
+                    activity.getString(R.string.auth_required_launch_subtitle),
+                )
+            ) {
+                state.reset()
+                return
+            }
+        }
         val view = activity.window.decorView
         val options = ActivityOptionsCompat.makeClipRevealAnimation(
             view,

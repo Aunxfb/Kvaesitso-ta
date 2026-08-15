@@ -15,6 +15,7 @@ import de.mm20.launcher2.preferences.search.ShortcutSearchSettings
 import de.mm20.launcher2.preferences.search.UnitConverterSettings
 import de.mm20.launcher2.preferences.search.WebsiteSearchSettings
 import de.mm20.launcher2.preferences.search.WikipediaSearchSettings
+import de.mm20.launcher2.preferences.ui.AuthGateSettings
 import de.mm20.launcher2.preferences.ui.BadgeSettings
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
 import de.mm20.launcher2.preferences.ui.GestureSettings
@@ -54,4 +55,5 @@ val preferencesModule = module {
     factory { SearchFilterSettings(get()) }
     factory { LocaleSettings(get()) }
     factory { FeedSettings(get()) }
+    factory { AuthGateSettings(get()) }
 }

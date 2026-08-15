@@ -66,4 +66,13 @@ interface CustomAttrsDao {
     @Query("DELETE FROM CustomAttributes WHERE type = 'tag' AND value = :tag")
     suspend fun deleteTag(tag: String)
 
+    @Query("SELECT DISTINCT `key` FROM CustomAttributes WHERE type = 'auth'")
+    fun getAuthRequiredKeys(): Flow<List<String>>
+
+    @Query("DELETE FROM CustomAttributes WHERE type = 'auth' AND `key` = :key")
+    suspend fun clearAuthRequired(key: String)
+
+    @Query("INSERT INTO CustomAttributes (`key`, value, type) VALUES (:key, '1', 'auth')")
+    suspend fun setAuthRequired(key: String)
+
 }

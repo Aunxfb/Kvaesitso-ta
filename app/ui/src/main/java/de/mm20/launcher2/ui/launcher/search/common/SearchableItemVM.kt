@@ -19,6 +19,7 @@ import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.MeasurementSystem
 import de.mm20.launcher2.preferences.search.ContactSearchSettings
 import de.mm20.launcher2.preferences.search.LocationSearchSettings
+import de.mm20.launcher2.preferences.ui.AuthGateSettings
 import de.mm20.launcher2.search.AppShortcut
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.File
@@ -26,6 +27,7 @@ import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.UpdatableSearchable
 import de.mm20.launcher2.search.UpdateResult
 import de.mm20.launcher2.services.favorites.FavoritesService
+import de.mm20.launcher2.services.authgate.AuthGateService
 import de.mm20.launcher2.services.tags.TagsService
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.launcher.search.ListItemViewModel
@@ -56,8 +58,15 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
     private val permissionsManager: PermissionsManager by inject()
     private val locationSearchSettings: LocationSearchSettings by inject()
     private val contactSearchSettings: ContactSearchSettings by inject()
+    private val authGateSettings: AuthGateSettings by inject()
+    private val authGateService: AuthGateService by inject()
 
     val isUpToDate = MutableStateFlow(true)
+
+    private val authRequiredKeys = authGateService.getAuthRequiredKeys()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    private val gateLaunchEnabled = authGateSettings.gateLaunchEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val devicePoseProvider: DevicePoseProvider by inject()
 
@@ -140,6 +149,24 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
             ActivityOptionsCompat.makeBasic()
         }
         val bundle = options.toBundle()
+        if (gateLaunchEnabled.value &&
+            searchable is Application &&
+            searchable.key in authRequiredKeys.value
+        ) {
+            viewModelScope.launch {
+                if (authGateService.requireAuth(
+                        context,
+                        context.getString(R.string.auth_required_title),
+                        context.getString(R.string.auth_required_launch_subtitle),
+                    )
+                ) {
+                    if (searchable.launch(context, bundle)) {
+                        reportUsage(searchable)
+                    }
+                }
+            }
+            return true
+        }
         if (searchable.launch(context, bundle)) {
             reportUsage(searchable)
             return true

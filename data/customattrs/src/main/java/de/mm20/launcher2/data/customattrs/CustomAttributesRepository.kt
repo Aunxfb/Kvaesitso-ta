@@ -42,6 +42,8 @@ interface CustomAttributesRepository: Backupable {
     fun renameTag(oldName: String, newName: String): Job
     fun deleteTag(tag: String): Job
     suspend fun cleanupDatabase(): Int
+    fun getAuthRequiredKeys(): Flow<Set<String>>
+    fun setAuthRequired(searchable: SavableSearchable, required: Boolean)
 }
 
 internal class CustomAttributesRepositoryImpl(
@@ -254,5 +256,21 @@ internal class CustomAttributesRepositoryImpl(
         }
         job.join()
         return removed
+    }
+
+    override fun getAuthRequiredKeys(): Flow<Set<String>> {
+        val dao = appDatabase.customAttrsDao()
+        return dao.getAuthRequiredKeys().map { it.toSet() }
+    }
+
+    override fun setAuthRequired(searchable: SavableSearchable, required: Boolean) {
+        val dao = appDatabase.customAttrsDao()
+        scope.launch {
+            if (required) {
+                dao.setAuthRequired(searchable.key)
+            } else {
+                dao.clearAuthRequired(searchable.key)
+            }
+        }
     }
 }

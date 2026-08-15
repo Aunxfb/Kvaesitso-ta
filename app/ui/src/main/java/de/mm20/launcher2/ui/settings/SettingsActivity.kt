@@ -52,6 +52,8 @@ import de.mm20.launcher2.ui.settings.appearance.ImportThemeSettingsRoute
 import de.mm20.launcher2.ui.settings.appearance.ImportThemeSettingsScreen
 import de.mm20.launcher2.ui.settings.apps.AppSearchSettingsRoute
 import de.mm20.launcher2.ui.settings.apps.AppSearchSettingsScreen
+import de.mm20.launcher2.ui.settings.authgate.AuthGateSettingsRoute
+import de.mm20.launcher2.ui.settings.authgate.AuthGateSettingsScreen
 import de.mm20.launcher2.ui.settings.backup.BackupSettingsRoute
 import de.mm20.launcher2.ui.settings.backup.BackupSettingsScreen
 import de.mm20.launcher2.ui.settings.breezyweather.BreezyWeatherSettingsRoute
@@ -243,6 +245,9 @@ class SettingsActivity : BaseActivity() {
             entry<SearchActionsSettingsRoute> {
                 SearchActionsSettingsScreen()
             }
+            entry<AuthGateSettingsRoute> {
+                AuthGateSettingsScreen()
+            }
             entry<HiddenItemsSettingsRoute> {
                 HiddenItemsSettingsScreen()
             }
@@ -416,6 +421,7 @@ class SettingsActivity : BaseActivity() {
             ROUTE_WEATHER_INTEGRATION -> WeatherIntegrationSettingsRoute
             ROUTE_MEDIA_INTEGRATION -> MediaIntegrationSettingsRoute
             ROUTE_SEARCH_ACTIONS -> SearchActionsSettingsRoute
+            ROUTE_AUTH_GATE -> AuthGateSettingsRoute
             ROUTE_HIDDEN_ITEMS -> HiddenItemsSettingsRoute
             ROUTE_CRASH_REPORT if (intent.hasExtra(EXTRA_CRASH_REPORT_PATH)) -> {
                 CrashReportRoute(intent.getStringExtra(EXTRA_CRASH_REPORT_PATH)!!)
@@ -429,6 +435,7 @@ class SettingsActivity : BaseActivity() {
         const val ROUTE_WEATHER_INTEGRATION = "settings/integrations/weather"
         const val ROUTE_MEDIA_INTEGRATION = "settings/integrations/media"
         const val ROUTE_SEARCH_ACTIONS = "settings/search/searchactions"
+        const val ROUTE_AUTH_GATE = "settings/security"
         const val ROUTE_HIDDEN_ITEMS = "settings/search/hiddenitems"
         const val ROUTE_CRASH_REPORT = "settings/debug/crashreport"
         const val EXTRA_CRASH_REPORT_PATH = "crash_report_path"

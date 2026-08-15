@@ -18,6 +18,7 @@ import de.mm20.launcher2.preferences.search.FileSearchSettings
 import de.mm20.launcher2.preferences.search.LocationSearchSettings
 import de.mm20.launcher2.preferences.search.SearchFilterSettings
 import de.mm20.launcher2.preferences.search.ShortcutSearchSettings
+import de.mm20.launcher2.preferences.ui.AuthGateSettings
 import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.profiles.ProfileManager
@@ -42,6 +43,8 @@ import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.searchable.VisibilityLevel
 import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.services.favorites.FavoritesService
+import de.mm20.launcher2.services.authgate.AuthGateService
+import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
@@ -67,9 +70,16 @@ class SearchVM : ViewModel(), KoinComponent {
     private val calendarSearchSettings: CalendarSearchSettings by inject()
     private val shortcutSearchSettings: ShortcutSearchSettings by inject()
     private val searchUiSettings: SearchUiSettings by inject()
+    private val authGateSettings: AuthGateSettings by inject()
+    private val authGateService: AuthGateService by inject()
     private val locationSearchSettings: LocationSearchSettings by inject()
     private val devicePoseProvider: DevicePoseProvider by inject()
     private val searchFilterSettings: SearchFilterSettings by inject()
+
+    private val authRequiredKeys = authGateService.getAuthRequiredKeys()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    private val gateLaunchEnabled = authGateSettings.gateLaunchEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val launchOnEnter = searchUiSettings.launchOnEnter
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -143,6 +153,23 @@ class SearchVM : ViewModel(), KoinComponent {
     fun launchBestMatchOrAction(context: Context) {
         val bestMatch = bestMatch.value
         if (bestMatch is SavableSearchable) {
+            if (bestMatch is Application &&
+                gateLaunchEnabled.value &&
+                bestMatch.key in authRequiredKeys.value
+            ) {
+                viewModelScope.launch {
+                    if (authGateService.requireAuth(
+                            context,
+                            context.getString(R.string.auth_required_title),
+                            context.getString(R.string.auth_required_launch_subtitle),
+                        )
+                    ) {
+                        bestMatch.launch(context, null)
+                        favoritesService.reportLaunch(bestMatch)
+                    }
+                }
+                return
+            }
             bestMatch.launch(context, null)
             favoritesService.reportLaunch(bestMatch)
             return

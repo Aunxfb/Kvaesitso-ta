@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.searchbar
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
@@ -18,9 +19,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,12 +31,16 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.SearchBarStyle
+import de.mm20.launcher2.preferences.ui.AuthGateSettings
 import de.mm20.launcher2.searchactions.actions.SearchAction
+import de.mm20.launcher2.services.authgate.AuthGateService
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SearchBar
 import de.mm20.launcher2.ui.component.SearchBarLevel
 import de.mm20.launcher2.ui.launcher.search.SearchVM
 import de.mm20.launcher2.ui.launcher.sheets.LocalBottomSheetManager
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 @Composable
 fun LauncherSearchBar(
@@ -58,6 +65,12 @@ fun LauncherSearchBar(
     val hiddenItems = searchVM.hiddenResults
 
     val sheetManager = LocalBottomSheetManager.current
+
+    val authGateSettings = koinInject<AuthGateSettings>()
+    val authGateService = koinInject<AuthGateService>()
+    val gateHiddenItems by authGateSettings.gateHiddenItems.collectAsState(false)
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     LaunchedEffect(focused) {
         if (focused) focusRequester.requestFocus()
@@ -85,7 +98,24 @@ fun LauncherSearchBar(
                 ) {
                     IconToggleButton(
                         checked = sheetManager.hiddenItemsSheetShown.value,
-                        onCheckedChange = { if (it) sheetManager.showHiddenItemsSheet() },
+                        onCheckedChange = { if (it) {
+                            if (gateHiddenItems) {
+                                scope.launch {
+                                    if (authGateService.requireAuth(
+                                            context,
+                                            context.getString(R.string.auth_required_title),
+                                            context.getString(R.string.auth_required_hidden_items_subtitle),
+                                        )
+                                    ) {
+                                        sheetManager.showHiddenItemsSheet()
+                                    } else {
+                                        Toast.makeText(context, R.string.auth_required_failed, Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            } else {
+                                sheetManager.showHiddenItemsSheet()
+                            }
+                        } },
                     ) {
                         Icon(
                             painter = painterResource(

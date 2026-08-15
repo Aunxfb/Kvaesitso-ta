@@ -16,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
@@ -69,6 +70,14 @@ class CustomizeSearchableSheetVM(
 
     fun getVisibility(): Flow<VisibilityLevel> {
         return favoritesService.getVisibility(searchable)
+    }
+
+    fun setAuthRequired(required: Boolean) {
+        customAttributesRepository.setAuthRequired(searchable, required)
+    }
+
+    fun getAuthRequired(): Flow<Boolean> {
+        return customAttributesRepository.getAuthRequiredKeys().map { it.contains(searchable.key) }
     }
 
     suspend fun autocompleteTags(query: String): List<String> {

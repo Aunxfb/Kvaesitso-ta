@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -144,6 +146,30 @@ fun CustomizeSearchableSheet(
 
             var showDropdown by remember {
                 mutableStateOf(false)
+            }
+
+            if (searchable is Application) {
+                var authRequired by remember { mutableStateOf(false) }
+                val authRequiredFlow = remember(searchable.key) { viewModel.getAuthRequired() }
+                LaunchedEffect(searchable.key) {
+                    authRequired = authRequiredFlow.first()
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.customize_item_auth_required),
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = authRequired,
+                        onCheckedChange = { viewModel.setAuthRequired(it) },
+                    )
+                }
             }
 
             ExposedDropdownMenuBox(
