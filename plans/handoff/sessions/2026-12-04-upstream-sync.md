@@ -13,11 +13,11 @@
 - `b7711d229` merged upstream's `025352697` (Italian translation).
 - `AGENTS.md` version facts refreshed: AGP 9.4.1, Kotlin 2.4.21, Gradle 9.6.0, `targetSdk=37`.
 - Plans: `plans/ToDo/03-upstream-sync-and-supersede.md`, `plans/ToDo/04-weekly-upstream-sync.md`.
+- Everything pushed; `origin/main` is current. Monday's sync will report "nothing to do" unless
+  upstream moves.
 
 ## Open
 
-- **`b7711d229` is unpushed.** `origin/main` is still `ffc1f1fa1`. If it stays local, Monday's sync
-  merges `025352697` again and pushes a second merge commit. Harmless, permanently confusing.
 - **Nothing has been compiled.** Not the merge, not `services/authgate`, not the supersede logic.
   Plan 03's T5 and plan 04's static claims are unverified until a build runs.
 - **The `AGENTS.md` policy edit is unapplied** — the proposed `## Upstream sync` section, the `gh`
