@@ -1177,6 +1177,8 @@
     <string name="ai_tagging_test_success">Connection works</string>
     <string name="ai_tagging_test_success_models">Tap a model to use it: %1$s</string>
     <string name="ai_tagging_test_success_no_models">Connection works, but the endpoint did not list its models.</string>
+    <string name="ai_tagging_local_network_message">Android blocks local network access for this app until you allow it. This endpoint is on your local network.</string>
+    <string name="ai_tagging_local_network_allow">Allow local network access</string>
     <string name="ai_tagging_allow_new_tags">Allow new tags</string>
     <string name="ai_tagging_allow_new_tags_summary">Let the model invent tags that do not exist yet. At most 10 per run.</string>
     <string name="ai_tagging_protect_manual_tags">Protect manual tags</string>
@@ -1232,6 +1234,7 @@
     <string name="ai_tagging_error_tls">TLS handshake failed. For a self-signed certificate, allow insecure TLS.</string>
     <string name="ai_tagging_error_timeout">The backend timed out. Raise the request timeout or try again.</string>
     <string name="ai_tagging_error_network">Could not reach the backend.</string>
+    <string name="ai_tagging_error_local_network">Android is blocking local network access. Allow it in the app’s permissions, then test again.</string>
     <string name="ai_tagging_error_rate_limited">The backend is rate limiting requests.</string>
     <string name="ai_tagging_error_server">The backend returned an error (%1$d).</string>
     <string name="ai_tagging_error_bad_request">The backend rejected the request.</string>

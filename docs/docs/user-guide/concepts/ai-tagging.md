@@ -21,6 +21,11 @@ in-app backup. It is never written to the launcher settings file.
 A plain `http://` base URL sends the key and the app list over the network unencrypted. Use it only
 on a network you trust; anything remote should be `https://`.
 
+On Android 17, apps targeting the current SDK are blocked from local network addresses until local
+network access is granted. The settings screen detects a private address (`10.x`, `172.16–31.x`,
+`192.168.x`, `localhost`, `.local`) and offers to grant it. Without the grant, the connection fails
+as a timeout rather than a permission error.
+
 ## Requirements
 
 Any OpenAI-compatible Chat Completions endpoint works. Examples:

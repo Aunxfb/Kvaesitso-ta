@@ -2,12 +2,15 @@ package de.mm20.launcher2.ui.settings.ai
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.appcompat.app.AppCompatActivity
 import de.mm20.launcher2.aitags.AiSecrets
 import de.mm20.launcher2.aitags.AiTaggingFailure
 import de.mm20.launcher2.aitags.AiTaggingPreview
 import de.mm20.launcher2.aitags.AiTaggingProbeResult
 import de.mm20.launcher2.aitags.AiTaggingRepository
 import de.mm20.launcher2.aitags.toConnection
+import de.mm20.launcher2.permissions.PermissionGroup
+import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.ai.AiTaggingSettings
 import de.mm20.launcher2.preferences.ai.AiTaggingSettingsData
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +37,7 @@ class AiTaggingSettingsScreenVM : ViewModel(), KoinComponent {
     private val settings: AiTaggingSettings by inject()
     private val secrets: AiSecrets by inject()
     private val repository: AiTaggingRepository by inject()
+    private val permissionsManager: PermissionsManager by inject()
 
     val settingsData: StateFlow<AiTaggingSettingsData> = settings.stateIn(
         viewModelScope,
@@ -54,6 +58,16 @@ class AiTaggingSettingsScreenVM : ViewModel(), KoinComponent {
 
     private val _preview = MutableStateFlow<AiTaggingPreview?>(null)
     val preview: StateFlow<AiTaggingPreview?> = _preview.asStateFlow()
+
+    /**
+     * True below API 37, where Android has no local-network permission.
+     */
+    val hasLocalNetworkPermission = permissionsManager.hasPermission(PermissionGroup.LocalNetwork)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun requestLocalNetworkPermission(activity: AppCompatActivity) {
+        permissionsManager.requestPermission(activity, PermissionGroup.LocalNetwork)
+    }
 
     fun setEnabled(enabled: Boolean) = settings.setEnabled(enabled)
 

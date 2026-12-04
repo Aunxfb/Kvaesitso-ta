@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.ai
 
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -32,6 +34,7 @@ import de.mm20.launcher2.aitags.AiTaggingPreview
 import de.mm20.launcher2.aitags.AiTaggingProgress
 import de.mm20.launcher2.aitags.AiTaggingResult
 import de.mm20.launcher2.aitags.AiTaggingRunState
+import de.mm20.launcher2.aitags.isLocalNetworkHost
 import de.mm20.launcher2.aitags.toConnection
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SmallMessage
@@ -58,6 +61,7 @@ fun AiTaggingSettingsScreen(openRunDialog: Boolean = false) {
     val testState by viewModel.testState.collectAsStateWithLifecycle()
     val runState by viewModel.runState.collectAsStateWithLifecycle()
     val preview by viewModel.preview.collectAsStateWithLifecycle()
+    val hasLocalNetworkPermission by viewModel.hasLocalNetworkPermission.collectAsStateWithLifecycle()
 
     var showRunDialog by remember { mutableStateOf(false) }
     var showRemoveConfirmation by remember { mutableStateOf(false) }
@@ -67,6 +71,10 @@ fun AiTaggingSettingsScreen(openRunDialog: Boolean = false) {
     }
     val validated = connection.isConfigured &&
             settings.validationFingerprint == connection.fingerprint
+    val localNetworkBlocked = remember(settings.baseUrl, hasLocalNetworkPermission) {
+        isLocalNetworkHost(settings.baseUrl) && hasLocalNetworkPermission == false
+    }
+    val activity = LocalContext.current as? AppCompatActivity
 
     LaunchedEffect(openRunDialog) {
         if (openRunDialog) {
@@ -80,13 +88,30 @@ fun AiTaggingSettingsScreen(openRunDialog: Boolean = false) {
         title = stringResource(R.string.preference_ai_tagging),
         helpUrl = "https://kvaesitso.mm20.de/docs/user-guide/concepts/ai-tagging",
     ) {
+        if (localNetworkBlocked) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SmallMessage(
+                        icon = R.drawable.warning_24px,
+                        text = stringResource(R.string.ai_tagging_local_network_message),
+                    )
+                    TextButton(
+                        onClick = {
+                            activity?.let { viewModel.requestLocalNetworkPermission(it) }
+                        },
+                    ) {
+                        Text(stringResource(R.string.ai_tagging_local_network_allow))
+                    }
+                }
+            }
+        }
         item {
             PreferenceCategory {
                 SwitchPreference(
                     title = stringResource(R.string.ai_tagging_enabled),
                     summary = if (validated) null else stringResource(R.string.ai_tagging_enabled_summary),
                     value = settings.enabled,
-                    enabled = validated,
+                    enabled = validated && !localNetworkBlocked,
                     onValueChanged = viewModel::setEnabled,
                 )
                 TextPreference(
@@ -109,7 +134,7 @@ fun AiTaggingSettingsScreen(openRunDialog: Boolean = false) {
                 Preference(
                     title = { Text(stringResource(R.string.ai_tagging_test_connection)) },
                     summary = { Text(testSummary(testState)) },
-                    enabled = testState !is ConnectionTestState.Testing,
+                    enabled = testState !is ConnectionTestState.Testing && !localNetworkBlocked,
                     onClick = { viewModel.testConnection() },
                     controls = {
                         if (testState is ConnectionTestState.Testing) {
@@ -267,7 +292,7 @@ fun AiTaggingSettingsScreen(openRunDialog: Boolean = false) {
                             contentDescription = null,
                         )
                     },
-                    enabled = validated && settings.enabled,
+                    enabled = validated && settings.enabled && !localNetworkBlocked,
                     onClick = {
                         viewModel.dismissRunResult()
                         viewModel.loadPreview()
@@ -297,7 +322,7 @@ fun AiTaggingSettingsScreen(openRunDialog: Boolean = false) {
             preview = preview,
             runState = runState,
             allowNewTags = settings.allowNewTags,
-            canRun = validated && settings.enabled,
+            canRun = validated && settings.enabled && !localNetworkBlocked,
             requestTimeoutSeconds = settings.requestTimeoutSeconds,
             onStart = viewModel::startRun,
             onCancelRun = viewModel::cancelRun,
@@ -559,6 +584,8 @@ internal fun AiTaggingFailure.text(): String = when (this) {
     is AiTaggingFailure.Tls -> stringResource(R.string.ai_tagging_error_tls)
     is AiTaggingFailure.Timeout -> stringResource(R.string.ai_tagging_error_timeout)
     is AiTaggingFailure.Network -> stringResource(R.string.ai_tagging_error_network)
+    is AiTaggingFailure.LocalNetworkPermission ->
+        stringResource(R.string.ai_tagging_error_local_network)
     is AiTaggingFailure.RateLimited -> stringResource(R.string.ai_tagging_error_rate_limited)
     is AiTaggingFailure.Server -> stringResource(R.string.ai_tagging_error_server, status)
     is AiTaggingFailure.BadRequest -> stringResource(R.string.ai_tagging_error_bad_request)

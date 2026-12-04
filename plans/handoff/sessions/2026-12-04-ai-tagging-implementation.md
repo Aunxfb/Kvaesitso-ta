@@ -22,7 +22,6 @@
     stoplist, dedupe, maxTags, normalization, code fences, invalid shapes): all passed.
 
 ## Security
-
 - The API key is in `ai_secrets.xml` (Keystore-backed `EncryptedSharedPreferences`), never in
   `settings.json`, never in either backup rule file, never in the in-app backup (which is an
   allow-list of `Backupable`), and never logged.
@@ -51,6 +50,10 @@ Then `.\gradlew.bat assembleDefaultDebug`. On success, tick the plan tasks and c
 
 ## Traps
 
+- **Android 17 blocks local-network TCP unless `ACCESS_LOCAL_NETWORK` is granted, and it looks like a
+  timeout.** targetSdk 37 apps get no prompt and no distinct error; the socket just never connects.
+  The manifest declares the permission and the Nextcloud/Owncloud login flows request it; the AI
+  tagging screen must do the same. Detect private hosts with `isLocalNetworkHost()`.
 - **Gradle from an agent shell hangs.** Still true. Never run `.\gradlew.bat`.
 - **Kotlin 2.4.21 crashes compiling a `data object` whose supertype is an exception**
   (`Exception while generating code for toString ... returnType=kotlin.Nothing`). Use plain `object`

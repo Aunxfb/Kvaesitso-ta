@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.koin.android)
 
     implementation(project(":core:base"))
+    implementation(project(":core:permissions"))
     implementation(project(":core:preferences"))
     implementation(project(":data:database"))
     implementation(project(":data:applications"))

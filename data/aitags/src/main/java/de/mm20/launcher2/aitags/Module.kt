@@ -13,6 +13,7 @@ val aiTagsModule = module {
             appDatabase = get(),
             settings = get(),
             secrets = get(),
+            permissionsManager = get(),
         )
     }
     single<AiTaggingRepository> { AiTaggingRepositoryImpl(get(), get()) }

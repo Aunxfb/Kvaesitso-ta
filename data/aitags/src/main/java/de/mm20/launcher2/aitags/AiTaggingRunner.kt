@@ -6,6 +6,8 @@ import android.os.Process
 import de.mm20.launcher2.applications.AppRepository
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.database.entities.CustomAttributeSource
+import de.mm20.launcher2.permissions.PermissionGroup
+import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.ai.AiTaggingSettings
 import de.mm20.launcher2.preferences.ai.AiTaggingSettingsData
 import de.mm20.launcher2.search.Application
@@ -25,6 +27,7 @@ internal class AiTaggingRunner(
     private val appDatabase: AppDatabase,
     private val settings: AiTaggingSettings,
     private val secrets: AiSecrets,
+    private val permissionsManager: PermissionsManager,
 ) {
 
     fun connection(state: AiTaggingSettingsData): AiTaggingConnection = AiTaggingConnection(
@@ -35,6 +38,22 @@ internal class AiTaggingRunner(
         allowInsecureTls = state.allowInsecureTls,
         requestTimeoutSeconds = state.requestTimeoutSeconds,
     )
+
+    /**
+     * Verifies the connection without app data. Local endpoints are refused up front when Android
+     * blocks local-network access, because the OS reports the block as a timeout.
+     */
+    suspend fun probe(connection: AiTaggingConnection): AiTaggingProbeResult {
+        blockReason(connection)?.let { return AiTaggingProbeResult.Failure(it) }
+        return probeConnection(connection)
+    }
+
+    private suspend fun blockReason(connection: AiTaggingConnection): AiTaggingFailure? {
+        if (!isLocalNetworkHost(connection.baseUrl)) return null
+        // Returns true below API 37, where the local-network permission does not exist.
+        val granted = permissionsManager.hasPermission(PermissionGroup.LocalNetwork).first()
+        return if (granted) null else AiTaggingFailure.LocalNetworkPermission
+    }
 
     suspend fun preview(): AiTaggingPreview {
         val state = settings.first()
@@ -79,6 +98,7 @@ internal class AiTaggingRunner(
         if (state.validationFingerprint != connection.fingerprint) {
             return AiTaggingResult(failure = AiTaggingFailure.NotValidated)
         }
+        blockReason(connection)?.let { return AiTaggingResult(failure = it) }
 
         val candidateApps = apps ?: loadCandidateApps()
         val userTags = tagsByKey(CustomAttributeSource.User)

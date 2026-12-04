@@ -28,6 +28,9 @@ sealed class AiTaggingFailure(message: String) : Exception(message) {
 
     object Network : AiTaggingFailure("Network request failed")
 
+    object LocalNetworkPermission :
+        AiTaggingFailure("Local network access is not permitted")
+
     object RateLimited : AiTaggingFailure("Rate limited")
 
     data class Server(val status: Int) : AiTaggingFailure("Server error")

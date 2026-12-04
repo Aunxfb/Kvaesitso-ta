@@ -49,7 +49,7 @@ internal class AiTaggingRepositoryImpl(
     override suspend fun preview(): AiTaggingPreview = runner.preview()
 
     override suspend fun probe(connection: AiTaggingConnection): AiTaggingProbeResult =
-        probeConnection(connection)
+        runner.probe(connection)
 
     override fun startRun() {
         if (runJob?.isActive == true) return
