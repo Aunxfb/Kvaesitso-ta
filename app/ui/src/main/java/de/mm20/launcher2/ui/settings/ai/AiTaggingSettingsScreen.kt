@@ -54,6 +54,7 @@ fun AiTaggingSettingsScreen(openRunDialog: Boolean = false) {
 
     val settings by viewModel.settingsData.collectAsStateWithLifecycle()
     val apiKey by viewModel.apiKey.collectAsStateWithLifecycle()
+    val credentialId by viewModel.credentialId.collectAsStateWithLifecycle()
     val testState by viewModel.testState.collectAsStateWithLifecycle()
     val runState by viewModel.runState.collectAsStateWithLifecycle()
     val preview by viewModel.preview.collectAsStateWithLifecycle()
@@ -61,7 +62,9 @@ fun AiTaggingSettingsScreen(openRunDialog: Boolean = false) {
     var showRunDialog by remember { mutableStateOf(false) }
     var showRemoveConfirmation by remember { mutableStateOf(false) }
 
-    val connection = remember(settings, apiKey) { settings.toConnection(apiKey) }
+    val connection = remember(settings, apiKey, credentialId) {
+        settings.toConnection(apiKey, credentialId)
+    }
     val validated = connection.isConfigured &&
             settings.validationFingerprint == connection.fingerprint
 

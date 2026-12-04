@@ -31,6 +31,7 @@ internal class AiTaggingRunner(
         baseUrl = state.baseUrl,
         model = state.model,
         apiKey = secrets.getApiKey(),
+        credentialId = secrets.getCredentialId(),
         allowInsecureTls = state.allowInsecureTls,
         requestTimeoutSeconds = state.requestTimeoutSeconds,
     )

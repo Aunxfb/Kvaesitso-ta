@@ -46,6 +46,9 @@ class AiTaggingSettingsScreenVM : ViewModel(), KoinComponent {
     private val _apiKey = MutableStateFlow(secrets.getApiKey().orEmpty())
     val apiKey: StateFlow<String> = _apiKey.asStateFlow()
 
+    private val _credentialId = MutableStateFlow(secrets.getCredentialId())
+    val credentialId: StateFlow<String> = _credentialId.asStateFlow()
+
     private val _testState = MutableStateFlow<ConnectionTestState>(ConnectionTestState.Idle)
     val testState: StateFlow<ConnectionTestState> = _testState.asStateFlow()
 
@@ -67,6 +70,7 @@ class AiTaggingSettingsScreenVM : ViewModel(), KoinComponent {
         secrets.setApiKey(apiKey)
         // Store the normalized value so the connection fingerprint matches what a run uses.
         _apiKey.value = secrets.getApiKey().orEmpty()
+        _credentialId.value = secrets.getCredentialId()
         settings.clearValidation()
     }
 
@@ -94,7 +98,10 @@ class AiTaggingSettingsScreenVM : ViewModel(), KoinComponent {
         if (_testState.value is ConnectionTestState.Testing) return
         viewModelScope.launch {
             _testState.value = ConnectionTestState.Testing
-            val connection = settingsData.value.toConnection(secrets.getApiKey())
+            val connection = settingsData.value.toConnection(
+                apiKey = secrets.getApiKey(),
+                credentialId = secrets.getCredentialId(),
+            )
             _testState.value = when (val result = repository.probe(connection)) {
                 is AiTaggingProbeResult.Success -> {
                     settings.setValidation(connection.fingerprint)

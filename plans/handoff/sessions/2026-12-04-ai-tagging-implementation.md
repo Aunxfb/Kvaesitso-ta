@@ -21,6 +21,17 @@
   - Ran resolver/parser behavior checks (case-insensitive match, invented-tag drop, new-tag cap,
     stoplist, dedupe, maxTags, normalization, code fences, invalid shapes): all passed.
 
+## Security
+
+- The API key is in `ai_secrets.xml` (Keystore-backed `EncryptedSharedPreferences`), never in
+  `settings.json`, never in either backup rule file, never in the in-app backup (which is an
+  allow-list of `Backupable`), and never logged.
+- `AiTaggingConnection.toString()` redacts the key.
+- The persisted validation fingerprint first hashed the API key, which put a key-derived digest in
+  the cleartext `settings.json` and in the in-app backup. Fixed before shipping: the fingerprint now
+  hashes a random credential id stored beside the key, rotated on every key change. Verified by
+  `AiTaggingConnectionTest`.
+
 ## Open
 
 - Every Gradle verification is still user-run. The plan's checkboxes stay open deliberately.

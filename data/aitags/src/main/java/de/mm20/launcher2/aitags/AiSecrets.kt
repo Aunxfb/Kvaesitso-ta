@@ -5,10 +5,15 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import java.io.File
+import java.util.UUID
 
 /**
  * The API key never goes through the settings data store or the backup system. It lives in
  * Keystore-backed preferences (`ai_secrets.xml`), which both backup rule files exclude.
+ *
+ * [credentialId] is a random, non-secret value stored next to the key. It is rotated whenever the
+ * key is set, so the validation fingerprint persisted in the cleartext settings file is never
+ * derived from the key itself.
  */
 class AiSecrets(private val context: Context) {
 
@@ -18,11 +23,25 @@ class AiSecrets(private val context: Context) {
 
     fun setApiKey(apiKey: String?) {
         val value = apiKey?.trim()?.takeIf { it.isNotBlank() }
-        if (value == null) {
-            preferences.edit().remove(KEY_API_KEY).apply()
-        } else {
-            preferences.edit().putString(KEY_API_KEY, value).apply()
-        }
+        preferences.edit().apply {
+            if (value == null) {
+                remove(KEY_API_KEY)
+            } else {
+                putString(KEY_API_KEY, value)
+            }
+            // Any stored validation belongs to the previous key.
+            putString(KEY_CREDENTIAL_ID, UUID.randomUUID().toString())
+        }.apply()
+    }
+
+    /**
+     * Stable for as long as the key does not change. Creates the value on first use.
+     */
+    fun getCredentialId(): String {
+        preferences.getString(KEY_CREDENTIAL_ID, null)?.let { return it }
+        val created = UUID.randomUUID().toString()
+        preferences.edit().putString(KEY_CREDENTIAL_ID, created).apply()
+        return created
     }
 
     private fun createPreferences(catchErrors: Boolean = true): SharedPreferences {
@@ -47,5 +66,6 @@ class AiSecrets(private val context: Context) {
     private companion object {
         const val FILE_NAME = "ai_secrets"
         const val KEY_API_KEY = "api_key"
+        const val KEY_CREDENTIAL_ID = "credential_id"
     }
 }
