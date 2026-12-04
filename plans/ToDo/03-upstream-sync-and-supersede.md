@@ -137,8 +137,10 @@ Depends on: T2.
 1. Add `app/ui/src/main/java/de/mm20/launcher2/ui/ktx/AppLock.kt`:
 
    ```
-   suspend fun Application.isOsAppLockEnabled(appLockManager: AppLockManager): Boolean =
-       appLockManager.getAppLockState(this).first().isEnabled
+   suspend fun SavableSearchable.isOsAppLockEnabled(appLockManager: AppLockManager): Boolean {
+       if (this !is Application) return false
+       return appLockManager.getAppLockState(this).first().isEnabled
+   }
    ```
 
 2. At the three launch chokepoints, condition the gate on that helper. Pattern:
