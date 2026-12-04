@@ -6,7 +6,14 @@ don't jump the gun and go straight to implementing, always build a plan first, a
 - When drafting implementation plans or any plans to be executed later, refer to `global-refs/HowToAI/misc/ai-friendly-planning.md` (Authoring section) - it defines the standards for making plans AI-friendly (self-contained, executable, checkable, isolated, referenced, specific, metadata).
 - When implementing plans, follow the same file (Execution section): incremental updates, early blocker surfacing, honest checklists, preserved intent, forward pass.
 - Plans live under `plans/`. Write every new plan under `plans/ToDo/`. Once a plan is fully implemented and its verification passes, move it to `plans/Implemented/`.
+- `plans/handoff/` is not a plan. It holds session handoffs (`sessions/`) and standing decisions (`decisions/`), which are append-only and never "completed".
 - The shared reference library lives outside this repo, in the agent's global `global-refs` (see `@global-refs/...` in the global policy). It is not a submodule and is not part of this codebase. Load its references lazily as needed; never copy it into the repo.
+
+## Handoff
+- Read before planning: `plans/handoff/README.md`, then the two most recent files in `plans/handoff/sessions/`, then `plans/handoff/decisions/` (filenames are the index; grep bodies when a decision looks relevant).
+- At session end, create `plans/handoff/sessions/YYYY-MM-DD-topic.md` with Done / Open / Next command / Traps. Never edit an existing session file; start a new one.
+- When a decision would change what a future agent does, create `plans/handoff/decisions/DNNN-topic.md` with the next free number. Never edit an old decision; supersede it with a new one that names it.
+- Task progress stays in `plans/ToDo/`. Do not duplicate a plan checklist in `plans/handoff/`.
 
 ## Repo overview
 - Fork of Kvaesitso (MM2-0/Kvaesitso) with `upstream` remote tracking the original. Translation commits ("Translated using Weblate") land from upstream; never hand-edit or regenerate them.
