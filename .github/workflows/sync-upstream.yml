@@ -1,0 +1,122 @@
+name: Sync upstream
+
+on:
+  schedule:
+    # Weekly, Monday 04:30 UTC. Deliberately offset from the nightly build (04:00) so the two
+    # do not race for runners or Gradle caches.
+    - cron: '30 4 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+# GITHUB_TOKEN needs to push the merge commit and to file the conflict issue. Pushes made with
+# this token do not trigger other workflows, so a sync does not redeploy docs or rebuild APKs.
+permissions:
+  contents: write
+  issues: write
+
+env:
+  UPSTREAM_REPO: MM2-0/Kvaesitso
+  UPSTREAM_BRANCH: main
+  ISSUE_TITLE: Upstream sync conflict
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out main with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream
+        id: fetch
+        run: |
+          git fetch --no-tags "https://github.com/${UPSTREAM_REPO}.git" \
+            "+${UPSTREAM_BRANCH}:refs/remotes/upstream/${UPSTREAM_BRANCH}"
+          SHA=$(git rev-parse --short "upstream/${UPSTREAM_BRANCH}")
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor "upstream/${UPSTREAM_BRANCH}" HEAD; then
+            echo "Already contains upstream/${UPSTREAM_BRANCH} (${SHA}); nothing to do."
+            echo "behind=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "behind=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge upstream
+        id: merge
+        if: steps.fetch.outputs.behind == 'true'
+        run: |
+          if git merge --no-ff --no-edit \
+              -m "merge: upstream ${UPSTREAM_REPO} ${UPSTREAM_BRANCH} @ ${{ steps.fetch.outputs.sha }}" \
+              "upstream/${UPSTREAM_BRANCH}"; then
+            echo "status=clean" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=conflict" >> "$GITHUB_OUTPUT"
+            { git diff --name-only --diff-filter=U || true; } > conflicting.txt
+            if [ ! -s conflicting.txt ]; then
+              git status --short > conflicting.txt || true
+            fi
+            cat conflicting.txt
+            git merge --abort || true
+          fi
+
+      - name: Push merge
+        if: steps.merge.outputs.status == 'clean'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git push origin "HEAD:${UPSTREAM_BRANCH}"
+          EXISTING=$(gh issue list --state open --search "in:title \"${ISSUE_TITLE}\"" \
+            --json number --jq '.[0].number // empty')
+          if [ -n "${EXISTING}" ]; then
+            gh issue comment "${EXISTING}" \
+              --body "Sync succeeded. Merged \`${UPSTREAM_REPO}@${UPSTREAM_BRANCH}\` (\`${{ steps.fetch.outputs.sha }}\`). Closing."
+            gh issue close "${EXISTING}"
+          fi
+
+      - name: Report conflict
+        if: steps.merge.outputs.status == 'conflict'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          FILES=$(sed -e 's/\r$//' -e '/^[[:space:]]*$/d' conflicting.txt \
+            | sed 's/^/- `/' | sed 's/$/`/')
+          BODY=$(cat <<EOF
+          The weekly sync could not merge \`${UPSTREAM_REPO}@${UPSTREAM_BRANCH}\` (\`${{ steps.fetch.outputs.sha }}\`) into \`main\`.
+
+          ### Conflicting files
+
+          ${FILES}
+
+          ### Resolve locally
+
+          \`\`\`bash
+          git fetch upstream --prune
+          git merge --no-ff upstream/main
+          # resolve the files above, then:
+          git commit
+          git push
+          \`\`\`
+
+          The next scheduled run re-checks and closes this issue once a sync succeeds. Nothing was pushed.
+          EOF
+          )
+          EXISTING=$(gh issue list --state open --search "in:title \"${ISSUE_TITLE}\"" \
+            --json number --jq '.[0].number // empty')
+          if [ -n "${EXISTING}" ]; then
+            gh issue comment "${EXISTING}" --body "${BODY}"
+          else
+            gh issue create --title "${ISSUE_TITLE}" --body "${BODY}"
+          fi
+          echo "::error::Upstream merge conflicts; see the issue."
+          exit 1

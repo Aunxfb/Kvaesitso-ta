@@ -29,7 +29,8 @@ now partly replaces, from Android 17.2 onward.
 - No new settings toggles. The system lock is per-app and lives in the app long-press toolbar.
 - No gating of the Hidden Items *settings screen*. Only the reveal action and app launches.
 - No push to `origin`. The merge stays local until the user says otherwise.
-- No automated upstream-sync workflow yet. That is a separate decision, deliberately deferred.
+- No automated upstream-sync workflow in this plan. Specified in
+  `plans/ToDo/04-weekly-upstream-sync.md`.
 
 ## Context and References
 
@@ -201,7 +202,8 @@ Depends on: T1–T4.
 - **Policy lives in `app:ui`, not in `AuthGateServiceImpl`.** Keeps `services/*` free of a dependency
   on the concrete `core:applock` implementation.
 - **Submodule removal before the merge.** Keeps the merge confined to upstream-owned files.
-- **No sync workflow in this plan.** The user has not chosen between auto-merge, PR, and manual yet.
+- **No sync workflow in this plan.** Specified separately in
+  `plans/ToDo/04-weekly-upstream-sync.md`.
 
 ## Blockers
 
