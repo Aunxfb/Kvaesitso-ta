@@ -11,10 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityOptionsCompat
+import de.mm20.launcher2.applock.AppLockManager
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.services.authgate.AuthGateService
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.FakeSplashScreen
+import de.mm20.launcher2.ui.ktx.isOsAppLockEnabled
 import de.mm20.launcher2.ui.ktx.toIntOffset
 import de.mm20.launcher2.ui.launcher.scaffold.LauncherScaffoldState
 import kotlinx.coroutines.delay
@@ -29,6 +31,7 @@ internal class LaunchComponent(
     override val showSearchBar = false
 
     private val authGateService: AuthGateService by inject()
+    private val appLockManager: AppLockManager by inject()
 
     override val isAtTop: State<Boolean?> = mutableStateOf(true)
     override val isAtBottom: State<Boolean?> = mutableStateOf(true)
@@ -47,7 +50,7 @@ internal class LaunchComponent(
 
     override suspend fun onActivate(state: LauncherScaffoldState) {
         super.onActivate(state)
-        if (authGateService.isLaunchGated(searchable)) {
+        if (authGateService.isLaunchGated(searchable) && !searchable.isOsAppLockEnabled(appLockManager)) {
             if (!authGateService.requireAuth(
                     activity,
                     activity.getString(R.string.auth_required_title),

@@ -32,6 +32,7 @@ import de.mm20.launcher2.services.favorites.FavoritesService
 import de.mm20.launcher2.services.authgate.AuthGateService
 import de.mm20.launcher2.services.tags.TagsService
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.ktx.isOsAppLockEnabled
 import de.mm20.launcher2.ui.launcher.search.ListItemViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -157,15 +158,15 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
             searchable.key in authRequiredKeys.value
         ) {
             viewModelScope.launch {
-                if (authGateService.requireAuth(
+                if (!searchable.isOsAppLockEnabled(appLockManager) &&
+                    !authGateService.requireAuth(
                         context,
                         context.getString(R.string.auth_required_title),
                         context.getString(R.string.auth_required_launch_subtitle),
                     )
-                ) {
-                    if (searchable.launch(context, bundle)) {
-                        reportUsage(searchable)
-                    }
+                ) return@launch
+                if (searchable.launch(context, bundle)) {
+                    reportUsage(searchable)
                 }
             }
             return true

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.mm20.launcher2.applock.AppLockManager
 import de.mm20.launcher2.devicepose.DevicePoseProvider
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.permissions.PermissionGroup
@@ -45,6 +46,7 @@ import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.services.favorites.FavoritesService
 import de.mm20.launcher2.services.authgate.AuthGateService
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.ktx.isOsAppLockEnabled
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
@@ -72,6 +74,7 @@ class SearchVM : ViewModel(), KoinComponent {
     private val searchUiSettings: SearchUiSettings by inject()
     private val authGateSettings: AuthGateSettings by inject()
     private val authGateService: AuthGateService by inject()
+    private val appLockManager: AppLockManager by inject()
     private val locationSearchSettings: LocationSearchSettings by inject()
     private val devicePoseProvider: DevicePoseProvider by inject()
     private val searchFilterSettings: SearchFilterSettings by inject()
@@ -158,15 +161,15 @@ class SearchVM : ViewModel(), KoinComponent {
                 bestMatch.key in authRequiredKeys.value
             ) {
                 viewModelScope.launch {
-                    if (authGateService.requireAuth(
+                    if (!bestMatch.isOsAppLockEnabled(appLockManager) &&
+                        !authGateService.requireAuth(
                             context,
                             context.getString(R.string.auth_required_title),
                             context.getString(R.string.auth_required_launch_subtitle),
                         )
-                    ) {
-                        bestMatch.launch(context, null)
-                        favoritesService.reportLaunch(bestMatch)
-                    }
+                    ) return@launch
+                    bestMatch.launch(context, null)
+                    favoritesService.reportLaunch(bestMatch)
                 }
                 return
             }
