@@ -3,10 +3,10 @@
 don't jump the gun and go straight to implementing, always build a plan first, and before building the plan, always grill yourself, and the user (me), to make sure the idea(s) make sense in the first place
 
 ## Planning workflow
-- When drafting implementation plans or any plans to be executed later, refer to `./HowToAI/misc/ai-friendly-planning.md` (Authoring section) - it defines the standards for making plans AI-friendly (self-contained, executable, checkable, isolated, referenced, specific, metadata).
+- When drafting implementation plans or any plans to be executed later, refer to `global-refs/HowToAI/misc/ai-friendly-planning.md` (Authoring section) - it defines the standards for making plans AI-friendly (self-contained, executable, checkable, isolated, referenced, specific, metadata).
 - When implementing plans, follow the same file (Execution section): incremental updates, early blocker surfacing, honest checklists, preserved intent, forward pass.
 - Plans live under `plans/`. Write every new plan under `plans/ToDo/`. Once a plan is fully implemented and its verification passes, move it to `plans/Implemented/`.
-- `HowToAI/` is a git submodule (https://github.com/Aunxfb/HowToAI), not part of this codebase. Load its references lazily as needed; do not edit it unless the task targets it.
+- The shared reference library lives outside this repo, in the agent's global `global-refs` (see `@global-refs/...` in the global policy). It is not a submodule and is not part of this codebase. Load its references lazily as needed; never copy it into the repo.
 
 ## Repo overview
 - Fork of Kvaesitso (MM2-0/Kvaesitso) with `upstream` remote tracking the original. Translation commits ("Translated using Weblate") land from upstream; never hand-edit or regenerate them.
@@ -31,4 +31,4 @@ don't jump the gun and go straight to implementing, always build a plan first, a
 - License: GPL-3.0 for the app; `plugins:sdk` and `core:shared` are Apache-2.0. Keep that boundary intact.
 
 ## Additional References
-- Generally, seek out the appropriate reference under `./HowToAI/...` for the task at hand.
+- Generally, seek out the appropriate reference under `global-refs/` for the task at hand.
