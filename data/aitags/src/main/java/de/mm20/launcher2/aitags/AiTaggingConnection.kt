@@ -23,10 +23,17 @@ data class AiTaggingConnection(
         get() = normalizedBaseUrl() != null && model.isNotBlank()
 
     /**
-     * Returns the base URL without a trailing slash, or null when it is not an http(s) URL.
+     * Returns the request prefix without a trailing slash, or null when it is not an http(s) URL.
+     *
+     * The client appends `/models` and `/chat/completions` to this value, so it must be everything
+     * up to but not including `/chat/completions` — for most providers that means it ends with
+     * `/v1`. A pasted full endpoint is accepted and the suffix is removed.
      */
     fun normalizedBaseUrl(): String? {
-        val trimmed = baseUrl.trim().trimEnd('/')
+        val trimmed = baseUrl.trim()
+            .trimEnd('/')
+            .removeSuffix("/chat/completions")
+            .trimEnd('/')
         return when {
             trimmed.startsWith("https://") && trimmed.length > "https://".length -> trimmed
             trimmed.startsWith("http://") && trimmed.length > "http://".length -> trimmed
@@ -40,7 +47,9 @@ data class AiTaggingConnection(
      * could brute-force a weak key against it. [credentialId] is random and key-independent.
      */
     val fingerprint: String
-        get() = sha256Hex("$baseUrl|$model|${credentialId.orEmpty()}|$allowInsecureTls")
+        get() = sha256Hex(
+            "${normalizedBaseUrl() ?: baseUrl}|$model|${credentialId.orEmpty()}|$allowInsecureTls"
+        )
 
     /** Keeps the key out of logs and crash reports. */
     override fun toString(): String =

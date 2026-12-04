@@ -35,7 +35,10 @@ Any OpenAI-compatible Chat Completions endpoint works. Examples:
 ## Setup
 
 1. Open Settings > Search > AI auto-categorization.
-2. Enter the base URL and the model name.
+2. Enter the base URL and the model name. The base URL is the prefix before
+   `/chat/completions`, so for most providers it ends with `/v1` — for example
+   `https://api.openai.com/v1` or `http://localhost:11434/v1`. A pasted full
+   `.../chat/completions` URL is accepted; trailing slashes do not matter.
 3. Enter an API key if the endpoint needs one.
 4. Tap **Test connection**. A successful test lists the available models; tap one to select it.
 5. Enable AI auto-categorization.

@@ -1228,7 +1228,7 @@
     <string name="ai_tagging_error_not_validated">Test the connection first.</string>
     <string name="ai_tagging_error_no_tags">No tags exist and new tags are not allowed.</string>
     <string name="ai_tagging_error_unauthorized">Authentication failed. Check the API key.</string>
-    <string name="ai_tagging_error_model_not_found">The model “%1$s” was not found.</string>
+    <string name="ai_tagging_error_model_not_found">The model “%1$s” was not found. Check the model name, and that the base URL ends with the provider path (usually /v1).</string>
     <string name="ai_tagging_error_tls">TLS handshake failed. For a self-signed certificate, allow insecure TLS.</string>
     <string name="ai_tagging_error_timeout">The backend timed out. Raise the request timeout or try again.</string>
     <string name="ai_tagging_error_network">Could not reach the backend.</string>

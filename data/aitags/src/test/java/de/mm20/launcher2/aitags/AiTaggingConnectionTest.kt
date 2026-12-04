@@ -3,6 +3,7 @@ package de.mm20.launcher2.aitags
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AiTaggingConnectionTest {
@@ -53,6 +54,39 @@ class AiTaggingConnectionTest {
         assertEquals(
             connection(apiKey = "old-key").fingerprint,
             connection(apiKey = "new-key").fingerprint,
+        )
+    }
+
+    @Test
+    fun `base url strips a trailing chat completions suffix`() {
+        assertEquals(
+            "https://api.openai.com/v1",
+            connection(baseUrl = "https://api.openai.com/v1/chat/completions").normalizedBaseUrl(),
+        )
+        assertEquals(
+            "https://api.openai.com/v1",
+            connection(baseUrl = "https://api.openai.com/v1/chat/completions/").normalizedBaseUrl(),
+        )
+    }
+
+    @Test
+    fun `base url strips trailing slashes`() {
+        assertEquals(
+            "http://localhost:11434/v1",
+            connection(baseUrl = "http://localhost:11434/v1//").normalizedBaseUrl(),
+        )
+    }
+
+    @Test
+    fun `non http base urls are rejected`() {
+        assertNull(connection(baseUrl = "localhost:11434").normalizedBaseUrl())
+    }
+
+    @Test
+    fun `equivalent base urls produce the same fingerprint`() {
+        assertEquals(
+            connection(baseUrl = "https://api.openai.com/v1").fingerprint,
+            connection(baseUrl = "https://api.openai.com/v1/chat/completions").fingerprint,
         )
     }
 
