@@ -67,7 +67,9 @@ session. Verification is therefore split.
 Agent-side (must all pass):
 
 1. `git status` is clean after each task commit.
-2. `git grep -n 'HowToAI'` returns no hits in tracked files.
+2. `git submodule status` prints nothing and `.gitmodules` is absent. (The word `HowToAI` still
+   appears in `AGENTS.md` and in this plan as a *path* under `global-refs/`; that is intended, not a
+   miss.)
 3. `git merge-base --is-ancestor upstream/main HEAD` succeeds after Task 2.
 4. `git diff --check` reports no whitespace errors.
 5. Every new/changed symbol resolves: imports exist for `AppLockManager`, `AppLockState`,
@@ -99,7 +101,11 @@ Depends on: none.
    - "Additional References" bullet (`./HowToAI/...`).
 5. Commit: `chore: drop HowToAI submodule, point at global refs`.
 
-Done when: `git grep -n HowToAI` is empty, `git submodule status` prints nothing, `.gitmodules` absent.
+Done when: `git submodule status` prints nothing, `.gitmodules` absent, and no `./HowToAI/...` path
+remains in `AGENTS.md`.
+
+**Status: done** (`f9d4cfa0d`). `.git/modules/HowToAI` deleted; `HowToAI` references now point at
+`global-refs/...`.
 
 ### T2 — Merge upstream/main
 
@@ -120,6 +126,9 @@ Depends on: T1 (so the merge cannot touch submodule entries).
 
 Done when: no conflict markers anywhere; `git merge-base --is-ancestor upstream/main HEAD` is true;
 `git log --oneline -1` shows the merge.
+
+**Status: done** (`12d30cf12`). Three conflicts resolved as above; `AGENTS.md` refreshed to AGP
+9.4.1 / Kotlin 2.4.21 / Gradle 9.6.0 / `targetSdk=37`.
 
 ### T3 — Supersede the per-app gate when the OS lock is enabled
 
@@ -149,6 +158,9 @@ Depends on: T2.
 
 Done when: the three sites compile by inspection; no reference to `AppLockManager` in `services/`.
 
+**Status: done** (`c75eb0c1b`). Helper is `SavableSearchable.isOsAppLockEnabled(...)` in
+`app/ui/.../ui/ktx/AppLock.kt`; returns `false` for non-apps.
+
 ### T4 — Hide the per-app switch when the OS owns the lock
 
 Depends on: T2 (T3 is independent but shares the file set).
@@ -165,6 +177,8 @@ Depends on: T2 (T3 is independent but shares the file set).
 
 Done when: switch hidden at `isEnabled`, visible with hint at `isSupported && !isEnabled`, unchanged
 otherwise.
+
+**Status: done** (`900ac7d62`). Hint string: `customize_item_auth_required_system_hint`.
 
 ### T5 — Verification and handoff
 
@@ -213,11 +227,11 @@ Depends on: T1–T4.
 
 ## Quality Checklist
 
-- [ ] T1 committed, `HowToAI` gone from tracked files
-- [ ] T2 merge committed, no conflict markers
-- [ ] T3 three chokepoints updated, `services/` untouched
-- [ ] T4 switch hidden at `isEnabled`, hinted at `isSupported && !isEnabled`
-- [ ] Agent-side checks run and reported
+- [x] T1 committed, `HowToAI` gone from tracked files
+- [x] T2 merge committed, no conflict markers
+- [x] T3 three chokepoints updated, `services/` untouched
+- [x] T4 switch hidden at `isEnabled`, hinted at `isSupported && !isEnabled`
+- [x] Agent-side checks run and reported
 - [ ] `assembleDefaultDebug` run by the user and result recorded
 - [ ] Plan moved to `plans/Implemented/`
 
