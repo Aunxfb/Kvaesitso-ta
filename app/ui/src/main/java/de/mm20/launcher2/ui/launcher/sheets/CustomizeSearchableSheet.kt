@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.mm20.launcher2.applock.AppLockState
 import de.mm20.launcher2.badges.Badge
 import de.mm20.launcher2.badges.BadgeIcon
 import de.mm20.launcher2.icons.CustomIconWithPreview
@@ -150,26 +151,35 @@ fun CustomizeSearchableSheet(
             }
 
             if (searchable is Application) {
-                var authRequired by remember { mutableStateOf(false) }
-                val authRequiredFlow = remember(searchable.key) { viewModel.getAuthRequired() }
-                LaunchedEffect(searchable.key) {
-                    authRequired = authRequiredFlow.first()
-                }
+                val osLockState by viewModel.appLockState.collectAsState(AppLockState.Unsupported)
+                if (!osLockState.isEnabled) {
+                    var authRequired by remember { mutableStateOf(false) }
+                    val authRequiredFlow = remember(searchable.key) { viewModel.getAuthRequired() }
+                    LaunchedEffect(searchable.key) {
+                        authRequired = authRequiredFlow.first()
+                    }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(R.string.customize_item_auth_required),
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
-                        checked = authRequired,
-                        onCheckedChange = { viewModel.setAuthRequired(it) },
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(stringResource(R.string.customize_item_auth_required))
+                            if (osLockState.isSupported) {
+                                Text(
+                                    stringResource(R.string.customize_item_auth_required_system_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Switch(
+                            checked = authRequired,
+                            onCheckedChange = { viewModel.setAuthRequired(it) },
+                        )
+                    }
                 }
             }
 

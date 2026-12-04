@@ -707,6 +707,7 @@
     <string name="auth_setup_open_settings">Open lock screen settings</string>
     <string name="auth_setup_cancel">Cancel</string>
     <string name="customize_item_auth_required">Require authentication to launch</string>
+    <string name="customize_item_auth_required_system_hint">The system app lock is available for this app but not enabled.</string>
     <string name="preference_screen_tags">Tags</string>
     <string name="preference_screen_tags_summary">Manage tags and tagged items</string>
     <string name="preference_wikipedia_customurl">Wikipedia URL</string>
