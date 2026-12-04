@@ -48,6 +48,7 @@ fun AuthGateSettingsScreen() {
     val sessionTimeout by viewModel.sessionTimeout.collectAsState()
 
     val context = LocalContext.current
+    val density = LocalDensity.current
 
     var showSetupDialog by remember { mutableStateOf(false) }
 
@@ -141,8 +142,8 @@ fun AuthGateSettingsScreen() {
             }
         }
         items(apps, key = { it.key }) { app ->
-            val icon by remember(app.key) {
-                viewModel.getIcon(app, with(LocalDensity.current) { 32.dp.roundToPx() })
+            val icon by remember(app.key, density) {
+                viewModel.getIcon(app, with(density) { 32.dp.roundToPx() })
             }.collectAsState(null)
 
             val authRequired = app.key in authRequiredKeys
