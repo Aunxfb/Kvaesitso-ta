@@ -11,7 +11,7 @@ import java.util.UUID
 @Serializable
 @ConsistentCopyVisibility
 data class LauncherSettingsData internal constructor(
-    val schemaVersion: Int = 7,
+    val schemaVersion: Int = 8,
 
     val uiColorScheme: ColorScheme = ColorScheme.System,
     @Serializable(with = UUIDSerializer::class)
@@ -174,6 +174,26 @@ data class LauncherSettingsData internal constructor(
     val weatherLastLocation: LatLon? = null,
     val weatherLastUpdate: Long = 0L,
     val weatherProviderSettings: Map<String, ProviderSettings> = emptyMap(),
+
+    val aiTaggingEnabled: Boolean = false,
+    val aiTaggingBaseUrl: String = "",
+    val aiTaggingModel: String = "",
+    val aiTaggingAllowNewTags: Boolean = false,
+    val aiTaggingProtectManualTags: Boolean = true,
+    val aiTaggingCompositeTags: Boolean = false,
+    val aiTaggingMaxTags: Int = 1,
+    val aiTaggingIncludeStoreLink: Boolean = false,
+    val aiTaggingRunOnInstall: Boolean = true,
+    val aiTaggingInstallDelaySeconds: Int = 120,
+    val aiTaggingRequestTimeoutSeconds: Int = 180,
+    val aiTaggingBatchSize: Int = 20,
+    val aiTaggingAllowInsecureTls: Boolean = false,
+    val aiTaggingValidationFingerprint: String = "",
+    val aiTaggingValidatedAt: Long = 0L,
+    val aiTaggingLastInstallScanAt: Long = 0L,
+    val aiTaggingLastRunAt: Long = 0L,
+    val aiTaggingLastRunTagged: Int = 0,
+    val aiTaggingLastRunTotal: Int = 0,
 
     @Deprecated("Use locationSearchProviders instead")
     val locationSearchEnabled: Boolean = false,

@@ -38,6 +38,14 @@ interface SavableSearchableRepository : Backupable {
         searchable: SavableSearchable,
     )
 
+    /**
+     * Insert [searchable] unless a row with the same key exists. Existing visibility, pin position,
+     * launch count and weight are preserved.
+     */
+    suspend fun insertIfAbsent(
+        searchable: SavableSearchable,
+    )
+
     fun upsert(
         searchable: SavableSearchable,
         visibility: VisibilityLevel? = null,
@@ -157,6 +165,21 @@ internal class SavableSearchableRepositoryImpl(
                 )
             )
         }
+    }
+
+    override suspend fun insertIfAbsent(searchable: SavableSearchable) {
+        val serializedSearchable = searchable.serialize() ?: return
+        database.searchableDao().insert(
+            SavedSearchableEntity(
+                key = searchable.key,
+                type = searchable.domain,
+                serializedSearchable = serializedSearchable,
+                visibility = VisibilityLevel.Default.value,
+                launchCount = 0,
+                weight = 0.0,
+                pinPosition = 0,
+            )
+        )
     }
 
 

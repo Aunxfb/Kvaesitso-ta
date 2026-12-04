@@ -46,6 +46,8 @@ import de.mm20.launcher2.ui.settings.about.AboutSettingsRoute
 import de.mm20.launcher2.ui.settings.about.AboutSettingsScreen
 import de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsRoute
 import de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsScreen
+import de.mm20.launcher2.ui.settings.ai.AiTaggingSettingsRoute
+import de.mm20.launcher2.ui.settings.ai.AiTaggingSettingsScreen
 import de.mm20.launcher2.ui.settings.appearance.ExportThemeSettingsRoute
 import de.mm20.launcher2.ui.settings.appearance.ExportThemeSettingsScreen
 import de.mm20.launcher2.ui.settings.appearance.ImportThemeSettingsRoute
@@ -257,6 +259,9 @@ class SettingsActivity : BaseActivity() {
             }
             entry<TagsSettingsRoute> {
                 TagsSettingsScreen()
+            }
+            entry<AiTaggingSettingsRoute> {
+                AiTaggingSettingsScreen(it.openRunDialog)
             }
             entry<FilterBarSettingsRoute> {
                 FilterBarSettingsScreen()

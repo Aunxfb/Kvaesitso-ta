@@ -33,6 +33,7 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceWithSwitch
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.launcher.search.filters.SearchFilters
 import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.settings.ai.AiTaggingSettingsRoute
 import de.mm20.launcher2.ui.settings.apps.AppSearchSettingsRoute
 import de.mm20.launcher2.ui.settings.appshortcuts.AppShortcutsSettingsRoute
 import de.mm20.launcher2.ui.settings.calendarsearch.CalendarProviderSettingsRoute
@@ -329,6 +330,14 @@ fun SearchSettingsScreen() {
                     icon = R.drawable.tag_24px,
                     onClick = {
                         backStack.add(TagsSettingsRoute)
+                    }
+                )
+                Preference(
+                    title = stringResource(R.string.preference_ai_tagging),
+                    summary = stringResource(R.string.preference_ai_tagging_summary),
+                    icon = R.drawable.auto_awesome_24dp,
+                    onClick = {
+                        backStack.add(AiTaggingSettingsRoute())
                     }
                 )
             }

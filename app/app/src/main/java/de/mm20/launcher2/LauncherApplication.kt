@@ -5,6 +5,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
 import de.mm20.launcher2.accounts.accountsModule
+import de.mm20.launcher2.aitags.aiTagsModule
 import de.mm20.launcher2.applications.applicationsModule
 import de.mm20.launcher2.appshortcuts.appShortcutsModule
 import de.mm20.launcher2.applock.appLockModule
@@ -66,6 +67,7 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
             modules(
                 listOf(
                     accountsModule,
+                    aiTagsModule,
                     applicationsModule,
                     appShortcutsModule,
                     appLockModule,

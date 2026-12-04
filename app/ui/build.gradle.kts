@@ -130,6 +130,7 @@ dependencies {
     implementation(project(":core:preferences"))
     implementation(project(":data:applications"))
     implementation(project(":data:appshortcuts"))
+    implementation(project(":data:aitags"))
     implementation(project(":data:calculator"))
     implementation(project(":data:files"))
     implementation(project(":data:widgets"))

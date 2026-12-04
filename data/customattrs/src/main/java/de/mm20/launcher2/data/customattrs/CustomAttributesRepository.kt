@@ -5,6 +5,7 @@ import de.mm20.launcher2.backup.Backupable
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.database.entities.CustomAttributeEntity
+import de.mm20.launcher2.database.entities.CustomAttributeSource
 import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.ktx.jsonObjectOf
 import de.mm20.launcher2.search.SavableSearchable
@@ -204,6 +205,7 @@ internal class CustomAttributesRepositoryImpl(
                         "key" to customAttr.key,
                         "value" to customAttr.value,
                         "type" to customAttr.type,
+                        "source" to customAttr.source,
                     )
                 )
             }
@@ -237,6 +239,7 @@ internal class CustomAttributesRepositoryImpl(
                         type = json.getString("type"),
                         value = json.optString("value"),
                         key = json.optString("key"),
+                        source = json.optString("source", CustomAttributeSource.User.value),
                     )
                     customAttrs.add(entity)
                 }

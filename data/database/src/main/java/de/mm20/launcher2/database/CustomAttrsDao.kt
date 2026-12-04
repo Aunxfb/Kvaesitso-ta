@@ -5,6 +5,7 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Transaction
 import de.mm20.launcher2.database.entities.CustomAttributeEntity
+import de.mm20.launcher2.database.entities.CustomAttributeSource
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -42,6 +43,12 @@ interface CustomAttrsDao {
     @Query("SELECT `key` FROM CustomAttributes WHERE type = 'tag' AND value = :tag")
     fun getItemsWithTag(tag: String): Flow<List<String>>
 
+    @Query("SELECT * FROM CustomAttributes WHERE type = 'tag' AND source = :source")
+    fun getTagsBySource(source: String): Flow<List<CustomAttributeEntity>>
+
+    @Query("SELECT DISTINCT `key` FROM CustomAttributes WHERE type = 'tag'")
+    fun getAllTaggedKeys(): Flow<List<String>>
+
     @Transaction
     suspend fun setItemsWithTag(tag: String, items: List<String>) {
         deleteTag(tag)
@@ -65,6 +72,33 @@ interface CustomAttrsDao {
 
     @Query("DELETE FROM CustomAttributes WHERE type = 'tag' AND value = :tag")
     suspend fun deleteTag(tag: String)
+
+    @Query("SELECT COUNT(*) FROM CustomAttributes WHERE type = 'tag' AND `key` = :key AND value = :tag")
+    suspend fun countTag(key: String, tag: String): Int
+
+    @Query("INSERT INTO CustomAttributes (`key`, value, type, source) VALUES (:key, :tag, 'tag', :source)")
+    suspend fun insertTagWithSource(key: String, tag: String, source: String)
+
+    @Transaction
+    suspend fun addTagIfAbsent(key: String, tag: String, source: String) {
+        if (countTag(key, tag) == 0) {
+            insertTagWithSource(key, tag, source)
+        }
+    }
+
+    @Query("DELETE FROM CustomAttributes WHERE type = 'tag' AND `key` = :key")
+    suspend fun deleteTagsForKey(key: String)
+
+    @Transaction
+    suspend fun replaceTags(key: String, tags: List<String>, source: String) {
+        deleteTagsForKey(key)
+        for (tag in tags) {
+            insertTagWithSource(key, tag, source)
+        }
+    }
+
+    @Query("DELETE FROM CustomAttributes WHERE type = 'tag' AND source = :source")
+    suspend fun deleteTagsBySource(source: String)
 
     @Query("SELECT DISTINCT `key` FROM CustomAttributes WHERE type = 'auth'")
     fun getAuthRequiredKeys(): Flow<List<String>>

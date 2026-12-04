@@ -1,5 +1,6 @@
 package de.mm20.launcher2.database.entities
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
@@ -9,4 +10,5 @@ data class CustomAttributeEntity(
     val type: String,
     val value: String,
     @PrimaryKey(autoGenerate = true) val id: Int? = null,
+    @ColumnInfo(defaultValue = "user") val source: String = CustomAttributeSource.User.value,
 )

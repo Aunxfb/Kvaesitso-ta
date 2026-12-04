@@ -31,6 +31,8 @@ import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.launcher.sheets.EditTagSheet
+import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.settings.ai.AiTaggingSettingsRoute
 import de.mm20.launcher2.ui.settings.shapes.ShapeSchemeSettingsRoute
 import kotlinx.serialization.Serializable
 
@@ -42,6 +44,7 @@ fun TagsSettingsScreen() {
     val viewModel: TagsSettingsScreenVM = viewModel()
 
     val tags by remember { viewModel.tags }.collectAsState(emptyList())
+    val backStack = LocalBackStack.current
 
     PreferenceScreen(
         title = stringResource(R.string.preference_screen_tags),
@@ -125,6 +128,23 @@ fun TagsSettingsScreen() {
                         .size(ButtonDefaults.IconSize)
                 )
                 Text(stringResource(R.string.create_tag_title))
+            }
+        }
+        item {
+            PreferenceCategory {
+                Preference(
+                    title = { Text(stringResource(R.string.ai_tagging_run)) },
+                    summary = { Text(stringResource(R.string.ai_tagging_run_summary)) },
+                    icon = {
+                        Icon(
+                            painterResource(R.drawable.auto_awesome_24dp),
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = {
+                        backStack.add(AiTaggingSettingsRoute(openRunDialog = true))
+                    },
+                )
             }
         }
     }

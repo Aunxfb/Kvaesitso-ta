@@ -4,6 +4,7 @@ Tags are a way to organize apps and other items.
 
 - Tags are used as keywords in the search; you can use tags to assign additional keywords.
 - Tags can be added to the [favorites](favorites) section, this allows faster access to all items that have that tag assigned.
+- Tags can also be assigned by an LLM; see [AI auto-categorization](ai-tagging).
 
 ## Create and assign tags
 

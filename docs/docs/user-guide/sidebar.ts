@@ -21,6 +21,10 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
         link: '/docs/user-guide/concepts/tags',
       },
       {
+        text: 'AI auto-categorization',
+        link: '/docs/user-guide/concepts/ai-tagging',
+      },
+      {
         text: 'Plugins',
         link: '/docs/user-guide/concepts/plugins',
       },

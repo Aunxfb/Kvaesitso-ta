@@ -297,3 +297,4 @@ fabric.properties
 .idea/studiobot.xml
 
 .kotlin
+tmp/

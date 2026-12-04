@@ -28,6 +28,7 @@ include(":core:shared")
 include(":core:applock")
 
 include(":data:appshortcuts")
+include(":data:aitags")
 include(":data:customattrs")
 include(":data:applications")
 include(":data:calendar")
