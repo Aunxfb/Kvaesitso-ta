@@ -18,6 +18,9 @@ no app data at all: it only lists models or sends a one-token `ping`.
 The API key is stored in Keystore-encrypted preferences and is excluded from Android backup and the
 in-app backup. It is never written to the launcher settings file.
 
+A plain `http://` base URL sends the key and the app list over the network unencrypted. Use it only
+on a network you trust; anything remote should be `https://`.
+
 ## Requirements
 
 Any OpenAI-compatible Chat Completions endpoint works. Examples:
