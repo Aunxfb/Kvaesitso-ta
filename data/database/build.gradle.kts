@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.androidx.room3)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.plugin.serialization)
 }
@@ -18,12 +19,6 @@ android {
         
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
-
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments["room.schemaLocation"] = "$projectDir/schemas"
-            }
-        }
     }
 
     buildTypes {
@@ -36,26 +31,31 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
 
     kotlin {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_1_8)
+            jvmTarget.set(JvmTarget.JVM_11)
         }
     }
     namespace = "de.mm20.launcher2.database"
 }
+
+room3 {
+    schemaDirectory("$projectDir/schemas")
+}
+
 
 dependencies {
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.androidx.core)
     implementation(libs.androidx.appcompat)
-    api(libs.androidx.roomruntime)
-    ksp(libs.androidx.roomcompiler)
-    api(libs.androidx.room)
+    api(libs.androidx.room3.runtime)
+    ksp(libs.androidx.room3.compiler)
+    ksp(libs.androidx.sqlite)
     implementation(libs.koin.android)
 
     implementation(project(":core:i18n"))

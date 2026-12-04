@@ -38,24 +38,22 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
 
     kotlin {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_1_8)
+            jvmTarget.set(JvmTarget.JVM_11)
             optIn.add("androidx.compose.ui.ExperimentalComposeUiApi")
             optIn.add("androidx.compose.foundation.ExperimentalFoundationApi")
             optIn.add("androidx.compose.ui.text.ExperimentalTextApi")
             optIn.add("androidx.compose.ui.unit.ExperimentalUnitApi")
             optIn.add("androidx.compose.foundation.layout.ExperimentalLayoutApi")
-            optIn.add("androidx.compose.material.ExperimentalMaterialApi")
             optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
             optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
             optIn.add("androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi")
             optIn.add("androidx.compose.animation.ExperimentalAnimationApi")
-            optIn.add("com.google.accompanist.pager.ExperimentalPagerApi")
             optIn.add("androidx.compose.animation.ExperimentalSharedTransitionApi")
         }
     }
@@ -84,7 +82,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.animationgraphics)
-    implementation(libs.androidx.constraintlayout.compose)
 
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
@@ -92,12 +89,8 @@ dependencies {
 
     implementation(libs.markdown)
 
-    implementation(libs.accompanist.systemuicontroller)
-    implementation(libs.accompanist.pager)
-    implementation(libs.accompanist.pagerindicators)
-    implementation(libs.accompanist.flowlayout)
-
-    implementation(libs.haze)
+    implementation(libs.haze.core)
+    implementation(libs.haze.blur)
 
     implementation(libs.androidx.core)
     implementation(libs.androidx.activitycompose)
@@ -127,6 +120,7 @@ dependencies {
     implementation(project(":core:compat"))
     implementation(project(":core:ktx"))
     implementation(project(":core:profiles"))
+    implementation(project(":core:applock"))
     implementation(project(":services:icons"))
     implementation(project(":services:music"))
     implementation(project(":services:tags"))

@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -23,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -185,14 +188,15 @@ fun IconPicker(
                         )
                     }
                     DropdownMenuPopup(
-
                         expanded = showIconPackFilter,
                         onDismissRequest = { showIconPackFilter = false }
                     ) {
                         DropdownMenuGroup(
-                            shapes = MenuDefaults.groupShapes()
+                            shapes = MenuDefaults.groupShapes(),
+                            modifier = Modifier
+                                .verticalScroll(rememberScrollState()),
                         ) {
-                            DropdownMenuItem(
+                            SelectableDropdownMenuItem(
                                 selected = filterIconPack == null,
                                 shapes = MenuDefaults.itemShape(
                                     0,
@@ -211,7 +215,7 @@ fun IconPicker(
                                 }
                             )
                             installedIconPacks?.forEachIndexed { i, iconPack ->
-                                DropdownMenuItem(
+                                SelectableDropdownMenuItem(
                                     selected = filterIconPack == iconPack,
                                     shapes = MenuDefaults.itemShape(
                                         i + 1,

@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -37,7 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -84,9 +86,11 @@ fun CurrencySettingsScreen() {
         }
     )
 
-    val locale = LocalLocale.current
-    val defaultCurrency = remember(locale) {
-        Currency.getInstance(locale.platformLocale)
+    val localeList = LocalLocaleList.current
+    val defaultCurrencies = remember(localeList) {
+        localeList.mapNotNull {
+            Currency.getInstance(it.platformLocale)
+        }.distinctBy { it.currencyCode }
     }
 
     DragAndDropPreferenceScreen(
@@ -110,7 +114,7 @@ fun CurrencySettingsScreen() {
                             if (it) {
                                 localeSettings.setCurrencies(emptyList())
                             } else {
-                                localeSettings.setCurrencies(listOf(defaultCurrency.currencyCode))
+                                localeSettings.setCurrencies(defaultCurrencies.map { it.currencyCode })
                             }
                         },
                     )
@@ -121,11 +125,13 @@ fun CurrencySettingsScreen() {
             if (currencies!!.isEmpty()) {
                 item {
                     PreferenceCategory {
-                        Preference(
-                            title = defaultCurrency.displayName,
-                            icon = R.drawable.euro_24px,
-                            enabled = false
-                        )
+                        for (currency in defaultCurrencies) {
+                            Preference(
+                                title = currency.displayName,
+                                icon = getCurrencySymbol(currency.currencyCode),
+                                enabled = false
+                            )
+                        }
                     }
                 }
             } else {
@@ -201,7 +207,8 @@ fun CurrencySettingsScreen() {
                                         onDismissRequest = { showMenu = false },
                                     ) {
                                         DropdownMenuGroup(
-                                            shapes = MenuDefaults.groupShapes()
+                                            shapes = MenuDefaults.groupShapes(),
+                                            modifier = Modifier.verticalScroll(rememberScrollState()),
                                         ) {
                                             DropdownMenuItem(
                                                 text = { Text(stringResource(R.string.menu_remove)) },

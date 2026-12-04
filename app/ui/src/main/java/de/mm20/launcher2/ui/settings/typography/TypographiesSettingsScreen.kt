@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -100,6 +102,7 @@ fun TypographiesSettingsScreen() {
                                 ) {
                                     DropdownMenuGroup(
                                         shapes = MenuDefaults.groupShapes(),
+                                        modifier = Modifier.verticalScroll(rememberScrollState()),
                                     ) {
                                         DropdownMenuItem(
                                             shape = MenuDefaults.standaloneItemShape,
@@ -165,6 +168,7 @@ fun TypographiesSettingsScreen() {
                                     ) {
                                         DropdownMenuGroup(
                                             shapes = MenuDefaults.groupShapes(),
+                                            modifier = Modifier.verticalScroll(rememberScrollState()),
                                         ) {
                                             DropdownMenuItem(
                                                 shape = MenuDefaults.leadingItemShape,
@@ -219,20 +223,20 @@ fun TypographiesSettingsScreen() {
                     }
                 }
             }
-            item {
-                FilledTonalButton(
-                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                    onClick = {
-                        val uuid = viewModel.createNew(context)
-                        backStack.add(TypographySettingsRoute(uuid))
-                    }) {
-                    Icon(
-                        painterResource(R.drawable.add_20px),
-                        null,
-                        modifier = Modifier.padding(end = ButtonDefaults.IconSpacing).size(ButtonDefaults.IconSize)
-                    )
-                    Text(stringResource(R.string.preference_create_typography))
-                }
+        }
+        item {
+            FilledTonalButton(
+                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                onClick = {
+                    val uuid = viewModel.createNew(context)
+                    backStack.add(TypographySettingsRoute(uuid))
+                }) {
+                Icon(
+                    painterResource(R.drawable.add_20px),
+                    null,
+                    modifier = Modifier.padding(end = ButtonDefaults.IconSpacing).size(ButtonDefaults.IconSize)
+                )
+                Text(stringResource(R.string.preference_create_typography))
             }
         }
     }

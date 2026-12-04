@@ -39,7 +39,7 @@
     <string name="menu_open_file">開啟</string>
     <string name="menu_share">分享</string>
     <string name="menu_share_store_link">連結 %1$s</string>
-    <string name="menu_share_apk_file">APK 安裝包</string>
+    <string name="menu_share_apk_file">APK 安裝套件</string>
     <string name="menu_uninstall">解除安裝</string>
     <string name="action_undo">復原</string>
     <string name="menu_delete">刪除</string>
@@ -894,8 +894,6 @@
     <string name="preference_create_transparency">新透明度設定</string>
     <string name="create_search_action_title">新快速操作</string>
     <string name="edit_search_action_title">編輯快速操作</string>
-    <string name="typo_preview_extra_short"/>
-    <string name="typo_preview_short1"/>
     <string name="gesture_action_widgets_indexed">小工具（第 %1$d 頁）</string>
     <string name="preference_calendar_system">曆制</string>
     <string name="preference_calendar_system_primary">主曆制</string>
@@ -913,4 +911,17 @@
     <string name="gesture_action_launch_select_app">選擇應用程式或捷徑</string>
     <string name="preference_search_apps_show_details">顯示應用程式資訊</string>
     <string name="preference_search_apps_show_details_summary">顯示應用程式的版本與套件名稱</string>
+    <string name="preference_currency_settings">貨幣設定</string>
+    <string name="search_query_private_space">私人空間</string>
+    <string name="search_action_private_space_lock">鎖定私人空間</string>
+    <string name="search_action_private_space_unlock">解鎖私人空間</string>
+    <string name="preference_currencies">貨幣</string>
+    <string name="preference_add_currency">新增貨幣</string>
+    <string name="menu_app_lock">鎖定應用程式</string>
+    <string name="menu_remove_app_lock">解除鎖定應用程式</string>
+    <string name="action_fix">修復</string>
+    <string name="file_meta_date">日期：%1$s</string>
+    <string name="missing_permission_local_network">尚未允許 %1$s 在區域網路上尋找裝置。</string>
+    <string name="favorites_skip_rows">跳過行數</string>
+    <string name="preference_measurement_system_metric_scientific">公制（科學記號）</string>
 </resources>

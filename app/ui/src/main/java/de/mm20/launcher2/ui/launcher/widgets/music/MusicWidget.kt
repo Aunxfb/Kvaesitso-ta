@@ -30,7 +30,9 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -44,8 +46,10 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -171,16 +175,24 @@ fun MusicWidget(widget: MusicWidget) {
                                 LocalLayoutDirection provides LayoutDirection.Ltr
                             ) {
                                 if (playbackState != PlaybackState.Stopped && supportedActions.seekTo && widget.config.interactiveProgressBar) {
+                                    val sliderState = rememberSliderState(
+                                        value = pos?.toFloat() ?: 0f,
+                                        trackRange =  0f..dur.toFloat(),
+                                    )
+                                    SideEffect(pos) {
+                                        if (!isDragged) {
+                                            sliderState.value = pos?.toFloat() ?: 0f
+                                        }
+                                    }
                                     Slider(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 14.dp)
                                             .requiredHeightIn(max = 20.dp),
-                                        value = (if (isDragged) seekPosition else pos?.toFloat())
-                                            ?: 0f,
-                                        valueRange = 0f..dur.toFloat(),
+                                        state = sliderState,
                                         interactionSource = interactionSource,
                                         onValueChange = {
+                                            sliderState.value = it
                                             seekPosition = it
                                         },
                                         onValueChangeFinished = {
@@ -444,6 +456,7 @@ fun CustomActions(
             ) {
                 DropdownMenuGroup(
                     shapes = MenuDefaults.groupShapes(),
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
                 ) {
                     for (i in slots - 1 until actions.customActions.size) {
                         val action = actions.customActions[i]

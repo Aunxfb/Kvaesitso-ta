@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -67,10 +68,11 @@ fun Icons(actions: List<ToolbarAction>, slots: Int) {
                     DropdownMenuPopup(
                         expanded = showMenu,
                         onDismissRequest = { showMenu = false },
-                        modifier = Modifier.animateContentSize()
                     ) {
                         DropdownMenuGroup(
-                            shapes = MenuDefaults.groupShapes()
+                            shapes = MenuDefaults.groupShapes(),
+                            modifier = Modifier.animateContentSize()
+                                .verticalScroll(rememberScrollState()),
                         ) {
                             OverflowMenuItems(items = actions.subList(slots - 1, actions.size)) {
                                 showMenu = false
@@ -115,7 +117,8 @@ fun Icons(actions: List<ToolbarAction>, slots: Int) {
                                     modifier = Modifier.animateContentSize()
                                 ) {
                                     DropdownMenuGroup(
-                                        shapes = MenuDefaults.groupShapes()
+                                        shapes = MenuDefaults.groupShapes(),
+                                        modifier = Modifier.verticalScroll(rememberScrollState())
                                     ) {
                                         OverflowMenuItems(items = action.children) {
                                             showMenu = false
@@ -148,7 +151,7 @@ fun ColumnScope.OverflowMenuItems(items: List<ToolbarAction>, onDismiss: () -> U
                         leadingIcon = {
                             Icon(painterResource(action.icon), null)
                         },
-                        trailingIcon = {
+                        trailingContent = {
                             Icon(painterResource(R.drawable.arrow_right_24px), null)
                         },
                         shape = when {

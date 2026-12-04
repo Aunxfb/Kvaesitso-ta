@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
@@ -21,6 +20,7 @@ import de.mm20.launcher2.ktx.tryStartActivity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.core.net.toUri
+import de.mm20.launcher2.ktx.isAtLeastFullApiLevel
 
 interface PermissionsManager {
     fun requestPermission(context: AppCompatActivity, permissionGroup: PermissionGroup)
@@ -68,6 +68,8 @@ enum class PermissionGroup {
     Accessibility,
     ManageProfiles,
     Call,
+    LocalNetwork,
+    LockApps,
 }
 
 internal class PermissionsManagerImpl(
@@ -99,8 +101,14 @@ internal class PermissionsManagerImpl(
     private val manageProfilesPermissionState = MutableStateFlow(
         checkPermissionOnce(PermissionGroup.ManageProfiles)
     )
+    private val lockAppsPermissionState = MutableStateFlow(
+        checkPermissionOnce(PermissionGroup.LockApps)
+    )
     private val callPermissionState = MutableStateFlow(
         checkPermissionOnce(PermissionGroup.Call)
+    )
+    private val localNetworkPermissionState = MutableStateFlow(
+        checkPermissionOnce(PermissionGroup.LocalNetwork)
     )
 
     override fun requestPermission(context: AppCompatActivity, permissionGroup: PermissionGroup) {
@@ -163,6 +171,7 @@ internal class PermissionsManagerImpl(
             }
 
             PermissionGroup.ManageProfiles,
+            PermissionGroup.LockApps,
             PermissionGroup.AppShortcuts -> {
                 if (isAtLeastApiLevel(29)) {
                     val roleManager = context.getSystemService<RoleManager>()
@@ -189,6 +198,14 @@ internal class PermissionsManagerImpl(
                 ActivityCompat.requestPermissions(
                     context,
                     callPermissions,
+                    permissionGroup.ordinal
+                )
+            }
+
+            PermissionGroup.LocalNetwork -> {
+                ActivityCompat.requestPermissions(
+                    context,
+                    localNetworkPermissions,
                     permissionGroup.ordinal
                 )
             }
@@ -235,12 +252,21 @@ internal class PermissionsManagerImpl(
                 } else false
             }
 
+            PermissionGroup.LockApps -> {
+                if (isAtLeastFullApiLevel(Build.VERSION_CODES_FULL.CINNAMON_BUN_2)) {
+                    context.checkPermission(Manifest.permission.LOCK_APPS)
+                } else false
+            }
+
             PermissionGroup.Accessibility -> {
                 accessibilityPermissionState.value
             }
 
             PermissionGroup.Call -> {
                 callPermissions.all { context.checkPermission(it) }
+            }
+            PermissionGroup.LocalNetwork -> {
+                !isAtLeastApiLevel(37) || localNetworkPermissions.all { context.checkPermission(it) }
             }
         }
     }
@@ -257,6 +283,8 @@ internal class PermissionsManagerImpl(
             PermissionGroup.Accessibility -> accessibilityPermissionState
             PermissionGroup.ManageProfiles -> manageProfilesPermissionState
             PermissionGroup.Call -> callPermissionState
+            PermissionGroup.LockApps -> lockAppsPermissionState
+            PermissionGroup.LocalNetwork -> localNetworkPermissionState
         }
     }
 
@@ -278,6 +306,8 @@ internal class PermissionsManagerImpl(
             PermissionGroup.Accessibility -> accessibilityPermissionState.value = granted
             PermissionGroup.ManageProfiles -> manageProfilesPermissionState.value = granted
             PermissionGroup.Call -> callPermissionState.value = granted
+            PermissionGroup.LocalNetwork -> localNetworkPermissionState.value = granted
+            PermissionGroup.LockApps -> lockAppsPermissionState.value = granted
         }
     }
 
@@ -308,5 +338,6 @@ internal class PermissionsManagerImpl(
             Manifest.permission.WRITE_EXTERNAL_STORAGE
         )
         private val callPermissions = arrayOf(Manifest.permission.CALL_PHONE)
+        private val localNetworkPermissions = arrayOf(Manifest.permission.ACCESS_LOCAL_NETWORK)
     }
 }

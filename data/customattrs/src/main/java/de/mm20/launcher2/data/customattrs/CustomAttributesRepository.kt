@@ -1,5 +1,6 @@
 package de.mm20.launcher2.data.customattrs
 
+import androidx.room3.withWriteTransaction
 import de.mm20.launcher2.backup.Backupable
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.database.AppDatabase
@@ -93,7 +94,7 @@ internal class CustomAttributesRepositoryImpl(
         val dao = appDatabase.customAttrsDao()
         scope.launch {
             searchableRepository.insert(searchable)
-            appDatabase.runInTransaction {
+            appDatabase.withWriteTransaction {
                 dao.clearCustomAttribute(searchable.key, CustomAttributeType.Label.value)
                 dao.setCustomAttribute(
                     CustomLabel(
@@ -226,7 +227,7 @@ internal class CustomAttributesRepositoryImpl(
         for (file in files) {
             val customAttrs = mutableListOf<CustomAttributeEntity>()
             try {
-                val jsonArray = JSONArray(file.inputStream().reader().readText())
+                val jsonArray = JSONArray(file.readText())
 
                 for (i in 0 until jsonArray.length()) {
                     val json = jsonArray.getJSONObject(i)

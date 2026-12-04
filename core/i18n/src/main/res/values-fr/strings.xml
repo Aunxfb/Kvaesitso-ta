@@ -142,7 +142,7 @@
     <string name="menu_back">Retour</string>
     <string name="menu_app_info">Infos sur l\'appli</string>
     <string name="preference_screen_integrations_summary">Gérer les comptes et les services</string>
-    <string name="preference_signin_user">Connecté en tant que %1$s</string>
+    <string name="preference_signin_user">Connecté·e en tant que %1$s</string>
     <string name="preference_summary_not_logged_in">Vous n\'êtes pas connecté·e</string>
     <string name="file_type_ebook">E-book</string>
     <string name="file_type_drawing">Dessin</string>
@@ -344,7 +344,7 @@
     <string name="preference_search_appshortcuts_summary">Rechercher les raccourcis d\'applications</string>
     <string name="restore_different_minor_version">Cette sauvegarde a été créée depuis une version différente de %1$s. Certaines données pourraient ne pas être restaurées correctement.</string>
     <string name="preference_clockwidget_favorites_part_summary">Afficher les éléments épinglés sur le dock</string>
-    <string name="restore_invalid_file">Le fichier sélectionné semble ne pas être un fichier de sauvegarde. Êtes-vous sûr d\'avoir sélectionné le bon fichier ?</string>
+    <string name="restore_invalid_file">Le fichier sélectionné semble ne pas être un fichier de sauvegarde. Êtes-vous sûr·e d\'avoir sélectionné le bon fichier ?</string>
     <string name="restore_incompatible_file">Cette sauvegarde a été créée avec une version différente de %1$s et ne peut donc pas être restaurée sur cette version.</string>
     <string name="restore_complete">La sauvegarde a bien été restaurée.</string>
     <string name="preference_search_currencyconverter">Convertisseur de devise</string>
@@ -568,7 +568,7 @@
     <string name="search_action_websearch">Recherche web</string>
     <string name="confirmation_delete_color_scheme">Voulez-vous vraiment supprimer le jeu de couleurs %1$s ?</string>
     <string name="import_theme_apply">Appliquer le thème</string>
-    <string name="import_theme_error">Le fichier sélectionne n\'a pas pu être lu. Assurez-vous d\'avoir sélectionner un fichier de thème valide (*.kvtheme) et que ce fichier ne soit pas corrompu.</string>
+    <string name="import_theme_error">Le fichier sélectionné n\'a pas pu être lu. Assurez-vous d\'avoir sélectionné un fichier de thème valide (*.kvtheme) et que ce fichier ne soit pas corrompu.</string>
     <string name="preference_clock_widget_alignment">Alignement</string>
     <string name="preference_clock_widget_alignment_top">Haut</string>
     <string name="preference_clock_widget_alignment_center">Milieu</string>
@@ -931,7 +931,7 @@
     <string name="typo_preview_medium2">Prévisual.</string>
     <string name="typo_preview_short2">Typ.</string>
     <string name="typo_preview_extra_short">Aa</string>
-    <string name="preference_value_disabled">Désactivé(e)</string>
+    <string name="preference_value_disabled">Désactivé</string>
     <string name="preference_create_colors">Nouvelle palette de couleurs</string>
     <string name="preference_create_shapes">Nouvelle palette de formes</string>
     <string name="preference_create_typography">Nouvelle palette typographique</string>
@@ -967,4 +967,12 @@
     <string name="gesture_action_widgets_new">Nouvelle page de widgets</string>
     <string name="gesture_action_widgets_empty">Vide</string>
     <string name="gesture_action_launch_select_app">Sélectionner une appli ou un raccourci</string>
+    <string name="preference_search_apps_show_details">Afficher les informations de l\'application</string>
+    <string name="preference_currency_settings">Paramètres de la devise</string>
+    <string name="search_query_private_space">Espace privé</string>
+    <string name="search_action_private_space_lock">Verrouiller l\'espace privé</string>
+    <string name="search_action_private_space_unlock">Déverrouiller l\'espace privé</string>
+    <string name="preference_currencies">Devise</string>
+    <string name="preference_add_currency">Ajouter une devise</string>
+    <string name="preference_search_apps_show_details_summary">Afficher la version et le nom de paquet de l\'application dans son menu de contexte</string>
 </resources>

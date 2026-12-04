@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -196,7 +197,8 @@ fun OutlinedTagsInputField(
                                     properties = PopupProperties(focusable = false)
                                 ) {
                                     DropdownMenuGroup(
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier.fillMaxWidth()
+                                            .verticalScroll(rememberScrollState()),
                                         shapes = MenuDefaults.groupShapes()
                                     ) {
                                         for ((i, completion) in completions.withIndex()) {

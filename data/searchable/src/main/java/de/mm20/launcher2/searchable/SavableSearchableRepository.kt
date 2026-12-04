@@ -1,7 +1,7 @@
 package de.mm20.launcher2.searchable
 
 import android.util.Log
-import androidx.room.withTransaction
+import androidx.room3.withWriteTransaction
 import de.mm20.launcher2.backup.Backupable
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.database.AppDatabase
@@ -358,7 +358,7 @@ internal class SavableSearchableRepositoryImpl(
     ) {
         val dao = database.searchableDao()
         scope.launch {
-            database.withTransaction {
+            database.withWriteTransaction {
                 dao.unpinAll()
                 dao.upsert(
                     manuallySorted.mapIndexedNotNull { index, savableSearchable ->
@@ -483,7 +483,7 @@ internal class SavableSearchableRepositoryImpl(
         for (file in files) {
             val favorites = mutableListOf<SavedSearchableEntity>()
             try {
-                val jsonArray = JSONArray(file.inputStream().reader().readText())
+                val jsonArray = JSONArray(file.readText())
 
                 for (i in 0 until jsonArray.length()) {
                     val json = jsonArray.getJSONObject(i)

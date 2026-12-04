@@ -52,6 +52,8 @@ import de.mm20.launcher2.ui.settings.appearance.ImportThemeSettingsRoute
 import de.mm20.launcher2.ui.settings.appearance.ImportThemeSettingsScreen
 import de.mm20.launcher2.ui.settings.apps.AppSearchSettingsRoute
 import de.mm20.launcher2.ui.settings.apps.AppSearchSettingsScreen
+import de.mm20.launcher2.ui.settings.appshortcuts.AppShortcutsSettingsRoute
+import de.mm20.launcher2.ui.settings.appshortcuts.AppShortcutsSettingsScreen
 import de.mm20.launcher2.ui.settings.authgate.AuthGateSettingsRoute
 import de.mm20.launcher2.ui.settings.authgate.AuthGateSettingsScreen
 import de.mm20.launcher2.ui.settings.backup.BackupSettingsRoute
@@ -106,6 +108,8 @@ import de.mm20.launcher2.ui.settings.locale.CurrencySettingsRoute
 import de.mm20.launcher2.ui.settings.locale.CurrencySettingsScreen
 import de.mm20.launcher2.ui.settings.locale.LocaleSettingsRoute
 import de.mm20.launcher2.ui.settings.locale.LocaleSettingsScreen
+import de.mm20.launcher2.ui.settings.locale.MeasurementSystemSettingsRoute
+import de.mm20.launcher2.ui.settings.locale.MeasurementSystemSettingsScreen
 import de.mm20.launcher2.ui.settings.locations.LocationsSettingsRoute
 import de.mm20.launcher2.ui.settings.locations.LocationsSettingsScreen
 import de.mm20.launcher2.ui.settings.log.LogRoute
@@ -266,6 +270,9 @@ class SettingsActivity : BaseActivity() {
             entry<FavoritesSettingsRoute> {
                 FavoritesSettingsScreen()
             }
+            entry<AppShortcutsSettingsRoute> {
+                AppShortcutsSettingsScreen()
+            }
             entry<ContactsSettingsRoute> {
                 ContactsSettingsScreen()
             }
@@ -313,6 +320,9 @@ class SettingsActivity : BaseActivity() {
             }
             entry<CurrencySettingsRoute> {
                 CurrencySettingsScreen()
+            }
+            entry<MeasurementSystemSettingsRoute> {
+                MeasurementSystemSettingsScreen()
             }
             entry<BackupSettingsRoute> {
                 BackupSettingsScreen()

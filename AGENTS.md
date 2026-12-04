@@ -10,7 +10,7 @@ don't jump the gun and go straight to implementing, always build a plan first, a
 
 ## Repo overview
 - Fork of Kvaesitso (MM2-0/Kvaesitso) with `upstream` remote tracking the original. Translation commits ("Translated using Weblate") land from upstream; never hand-edit or regenerate them.
-- Android launcher app. Gradle multi-module (AGP 9.2.1, Kotlin 2.3.21, KSP). Requires JDK 17 (CI uses Temurin 17). Gradle wrapper 9.4.1. `minSdk=26`, `compileSdk=37`, `targetSdk=36`.
+- Android launcher app. Gradle multi-module (AGP 9.4.1, Kotlin 2.4.21, KSP). Requires JDK 17 (CI uses Temurin 17). Gradle wrapper 9.6.0. `minSdk=26`, `compileSdk=37` (minor 2), `targetSdk=37`.
 
 ## Build & verification
 - Dev build: `.\gradlew.bat assembleDefaultDebug`. CI builds `assembleDefaultNightly` (needs keystore env vars). Task names follow `<Flavor><BuildType>` - flavors `default`/`fdroid`, build types `debug`/`release`/`nightly`.

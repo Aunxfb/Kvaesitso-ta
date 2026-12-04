@@ -4,7 +4,6 @@ import android.content.Context
 import android.icu.text.DateFormat
 import android.icu.util.Calendar
 import android.icu.util.ULocale
-import android.text.format.DateUtils
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -19,13 +18,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -114,14 +115,21 @@ fun CalendarWidget(
                     onDismissRequest = { showDropdown = false }) {
                     val availableDates = viewModel.availableDates
                     DropdownMenuGroup(
-                        shapes = MenuDefaults.groupShapes()
+                        shapes = MenuDefaults.groupShapes(),
+                        modifier = Modifier.verticalScroll(rememberScrollState())
                     ) {
                         for ((i, date) in availableDates.withIndex()) {
-                            DropdownMenuItem(
+                            SelectableDropdownMenuItem(
                                 shapes = MenuDefaults.itemShape(i, availableDates.size),
                                 selected = date == selectedDate,
                                 text = {
-                                    Text(formatDay(context, date, LocalCalendarSystems.current[0]!!))
+                                    Text(
+                                        formatDay(
+                                            context,
+                                            date,
+                                            LocalCalendarSystems.current[0]!!
+                                        )
+                                    )
                                 },
                                 selectedLeadingIcon = {
                                     Icon(
